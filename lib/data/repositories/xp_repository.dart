@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/data/db/app_database.dart';
 import 'package:naik_level/domain/clock.dart';
+import 'package:naik_level/domain/entities/stat_day_point.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/stat_progress.dart';
 import 'package:naik_level/domain/entities/xp_source_type.dart';
@@ -43,6 +44,34 @@ class XpRepository {
       totalXp: row.totalXp,
       levelProgress: _levelCalculator.progress(row.totalXp),
     );
+  }
+
+  /// XP dari seluruh ledger stat tertentu, pada hari-hari dengan minimal satu
+  /// event, urut naik. Dipakai untuk grafik 30 hari (PRD F3-AC2).
+  Future<List<StatDayPoint>> xpHistory(StatKey stat, {int days = 30}) async {
+    final amount = _db.xpEvents.amount.sum();
+    final dayKey = _db.xpEvents.occurredOn;
+
+    final startDay = startOfLocalDay(clock.now())
+        .subtract(const Duration(days: 1) * (days - 1));
+    final startKey = localDateKey(startDay);
+
+    final query = _db.selectOnly(_db.xpEvents)
+      ..addColumns([dayKey, amount])
+      ..where(_db.xpEvents.statKey.equals(stat.code))
+      ..where(dayKey.isBiggerOrEqualValue(startKey))
+      ..groupBy([dayKey]);
+
+    final rows = await query.get();
+    final points = [
+      for (final row in rows)
+        StatDayPoint(
+          day: DateTime.tryParse(row.read(dayKey)!) ?? DateTime.now(),
+          xp: row.read(amount) ?? 0,
+        ),
+    ];
+    points.sort((a, b) => a.day.compareTo(b.day));
+    return points;
   }
 
   /// Total XP dari seluruh ledger stat tertentu.

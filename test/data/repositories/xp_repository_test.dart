@@ -215,6 +215,47 @@ void main() {
       expect(await repo.capRelevantXpEarnedOn(StatKey.intelligence, today), 70);
     });
 
+    test('xpHistory mengembalikan seri per hari dalam jendela', () async {
+      await repo.award(
+        stat: StatKey.str,
+        amount: 50,
+        sourceType: XpSourceType.activity,
+        occurredAt: today,
+      );
+      await repo.award(
+        stat: StatKey.str,
+        amount: 20,
+        sourceType: XpSourceType.activity,
+        occurredAt: today,
+      );
+      // Semua sumber XP dijumlahkan (termasuk quest) pada grafik.
+      await repo.award(
+        stat: StatKey.str,
+        amount: 999,
+        sourceType: XpSourceType.quest,
+        occurredAt: today,
+      );
+      await repo.award(
+        stat: StatKey.str,
+        amount: 15,
+        sourceType: XpSourceType.activity,
+        occurredAt: DateTime(2026, 10, 5, 20),
+      );
+      await repo.award(
+        stat: StatKey.vit,
+        amount: 7,
+        sourceType: XpSourceType.activity,
+        occurredAt: today,
+      );
+
+      final series = await repo.xpHistory(StatKey.str, days: 7);
+
+      expect(series, hasLength(2));
+      expect(series[0].day, DateTime(2026, 10, 5));
+      expect(series[0].xp, 15);
+      expect(series[1].xp, 1069); // 50 + 20 + 999 dari quest
+    });
+
     test('totalXp menjumlahkan seluruh ledger stat', () async {
       await repo.award(
         stat: StatKey.wlt,

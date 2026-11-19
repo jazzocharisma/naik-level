@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:naik_level/app/app_routes.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/theme/pixel_theme.dart';
 import 'package:naik_level/core/theme/stat_visuals.dart';
@@ -23,7 +25,11 @@ class StatListCard extends StatelessWidget {
           Text('STAT', style: textTheme.titleLarge),
           const SizedBox(height: 12),
           for (var i = 0; i < stats.length; i++) ...[
-            _StatRow(progress: stats[i]),
+            InkWell(
+              onTap: () =>
+                  context.push(AppRoutes.stat, extra: stats[i].statKey),
+              child: _StatRow(progress: stats[i]),
+            ),
             if (i < stats.length - 1) const SizedBox(height: 14),
           ],
         ],

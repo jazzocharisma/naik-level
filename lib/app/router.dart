@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:naik_level/app/app_routes.dart';
 import 'package:naik_level/app/providers.dart';
 import 'package:naik_level/app/shell_scaffold.dart';
+import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/features/activity/activity_history_screen.dart';
 import 'package:naik_level/features/home/home_screen.dart';
+import 'package:naik_level/features/home/stat_detail_screen.dart';
 import 'package:naik_level/features/money/money_screen.dart';
 import 'package:naik_level/features/onboarding/onboarding_screen.dart';
 import 'package:naik_level/features/quests/quests_screen.dart';
@@ -35,6 +37,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.activity,
         builder: (context, state) => const ActivityHistoryScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.stat,
+        builder: (context, state) {
+          final stat = state.extra as StatKey?;
+          return StatDetailScreen(stat: stat ?? StatKey.str);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.stat,
+        builder: (context, state) {
+          final stat = state.extra as StatKey?;
+          return StatDetailScreen(stat: stat ?? StatKey.str);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

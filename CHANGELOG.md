@@ -26,3 +26,5 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
   hapus log dengan konfirmasi (ledger dikoreksi dan cache stat dihitung ulang).
 - Edit log aktivitas dari Riwayat: form terisi otomatis, preview XP mengabaikan
   XP log lama agar daily cap tidak terhitung dua kali.
+- Halaman detail stat (F3-AC2): XP total/level, grafik XP 30 hari per stat,
+  serta keterangan log terbaru — buka dari Radar atau daftar STAT di Home.

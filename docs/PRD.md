@@ -474,7 +474,8 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Animasi +XP dan level-up
 - [x] Hapus log + hitung ulang XP (Riwayat Aktivitas)
 - [x] Edit log aktivitas (form terisi, XP dihitung ulang)
-- [ ] Halaman detail stat (F3)
+- [x] Halaman detail stat (F3-AC2): XP, grafik 30 hari, log terbaru
+  (dibuka dari Radar & daftar STAT di Home)
 - [ ] **Rilis APK v0.1.0 (MVP)** di GitHub Releases
 
 ### Minggu 4 — Quest, Achievement, Streak

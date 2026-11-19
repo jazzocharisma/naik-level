@@ -120,14 +120,32 @@ void main() {
     await disposeWidgetTree(tester);
   });
 
-  testWidgets('tombol catat aktivitas memberi umpan balik', (tester) async {
+  testWidgets('tombol catat aktivitas membuka form', (tester) async {
     await seedCharacter('Raka');
     await pumpHome(tester);
 
     await tester.tap(find.text('CATAT AKTIVITAS'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Form catat aktivitas segera hadir.'), findsOneWidget);
+    expect(find.byKey(const Key('activity-save')), findsOneWidget);
+    expect(find.text('+45 XP'), findsOneWidget);
+
+    await disposeWidgetTree(tester);
+  });
+
+  testWidgets('menyimpan aktivitas menampilkan XP di snackbar', (tester) async {
+    await seedCharacter('Raka');
+    await pumpHome(tester);
+
+    await tester.tap(find.text('CATAT AKTIVITAS'));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('activity-save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('+45 XP dicatat!'), findsOneWidget);
 
     await disposeWidgetTree(tester);
   });

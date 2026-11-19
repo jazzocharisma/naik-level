@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/theme/pixel_theme.dart';
 
@@ -11,6 +12,9 @@ class PixelTextField extends StatelessWidget {
     this.maxLength,
     this.textInputAction,
     this.hintText,
+    this.keyboardType,
+    this.inputFormatters,
+    this.onChanged,
     super.key,
   });
 
@@ -20,6 +24,9 @@ class PixelTextField extends StatelessWidget {
   final int? maxLength;
   final TextInputAction? textInputAction;
   final String? hintText;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +41,9 @@ class PixelTextField extends StatelessWidget {
       validator: validator,
       maxLength: maxLength,
       textInputAction: textInputAction,
+      keyboardType: keyboardType,
+      inputFormatters: inputFormatters,
+      onChanged: onChanged,
       style: inputStyle,
       cursorColor: PixelColors.gold,
       decoration: InputDecoration(

@@ -469,8 +469,8 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Status screen awal (F2) dengan radar chart
 
 ### Minggu 3 — Activity Log → **MVP**
-- [ ] Kategori bawaan + form log aktivitas (F4)
-- [ ] Daily cap & diminishing returns, preview XP
+- [x] Kategori bawaan + form log aktivitas (F4)
+- [x] Daily cap & diminishing returns, preview XP
 - [ ] Animasi +XP dan level-up
 - [ ] Edit/hapus log + hitung ulang XP
 - [ ] Halaman detail stat (F3)

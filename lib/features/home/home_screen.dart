@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/data/repositories/character_repository_provider.dart';
+import 'package:naik_level/features/activity/widgets/activity_log_sheet.dart';
 import 'package:naik_level/features/home/home_providers.dart';
 import 'package:naik_level/features/home/widgets/hero_card.dart';
 import 'package:naik_level/features/home/widgets/stat_list_card.dart';
@@ -13,12 +14,19 @@ import 'package:naik_level/features/home/widgets/streak_quest_row.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _showActivityComingSoon(BuildContext context) {
+  Future<void> _openActivityForm(BuildContext context) async {
+    final log = await showActivityLogSheet(context);
+    if (log == null || !context.mounted) {
+      return;
+    }
+
+    final message = log.xpEarned > 0
+        ? '+${log.xpEarned} XP dicatat!'
+        : 'Aktivitas tercatat • daily cap tercapai, 0 XP';
+
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Form catat aktivitas segera hadir.')),
-      );
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -55,7 +63,7 @@ class HomeScreen extends ConsumerWidget {
               PixelButton(
                 label: 'CATAT AKTIVITAS',
                 icon: Icons.add,
-                onPressed: () => _showActivityComingSoon(context),
+                onPressed: () => _openActivityForm(context),
               ),
               const SizedBox(height: 16),
               const StreakQuestRow(),

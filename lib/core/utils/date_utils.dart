@@ -26,3 +26,11 @@ String formatDateId(DateTime dateTime) {
   final month = local.month.toString().padLeft(2, '0');
   return '$day/$month/${local.year}';
 }
+
+/// Jam lokal `HH:mm` untuk tampilan.
+String formatTimeId(DateTime dateTime) {
+  final local = dateTime.toLocal();
+  final hour = local.hour.toString().padLeft(2, '0');
+  final minute = local.minute.toString().padLeft(2, '0');
+  return '$hour:$minute';
+}

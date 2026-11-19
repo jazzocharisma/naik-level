@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:naik_level/app/app_routes.dart';
 import 'package:naik_level/app/providers.dart';
-import 'package:naik_level/app/router.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/theme/pixel_theme.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';

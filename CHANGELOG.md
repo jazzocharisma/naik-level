@@ -22,3 +22,5 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
   snackbar `+XP` di Home.
 - Animasi `+XP` melayang setelah log tersimpan dan dialog level-up beranimasi
   saat level stat naik (`ActivityLogResult` membawa kondisi sebelum/sesudah).
+- Halaman Riwayat Aktivitas: daftar log terbaru, filter tanggal & stat, serta
+  hapus log dengan konfirmasi (ledger dikoreksi dan cache stat dihitung ulang).

@@ -9,6 +9,7 @@ import 'package:naik_level/core/theme/pixel_theme.dart';
 import 'package:naik_level/core/theme/stat_visuals.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
+import 'package:naik_level/core/widgets/pixel_choice_chip.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/core/widgets/pixel_text_field.dart';
 import 'package:naik_level/data/repositories/activity_repository.dart';
@@ -266,7 +267,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      _DateChip(
+                      PixelChoiceChip(
                         key: const Key('date-today'),
                         label: 'Hari ini',
                         selected: _isSameDay(selectedDate, now),
@@ -275,7 +276,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
                           _refreshPreview();
                         },
                       ),
-                      _DateChip(
+                      PixelChoiceChip(
                         key: const Key('date-yesterday'),
                         label: 'Kemarin',
                         selected: _isSameDay(
@@ -291,7 +292,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
                           _refreshPreview();
                         },
                       ),
-                      _DateChip(
+                      PixelChoiceChip(
                         key: const Key('date-pick'),
                         label: _isTodayOrYesterday(selectedDate, now)
                             ? 'Pilih tanggal'
@@ -492,61 +493,6 @@ class _DifficultyButton extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DateChip extends StatelessWidget {
-  const _DateChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.icon,
-    super.key,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final IconData? icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? PixelColors.gold : PixelColors.background,
-          border: Border.all(color: PixelColors.border, width: 3),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (icon != null) ...[
-              Icon(
-                icon,
-                size: 14,
-                color: selected
-                    ? PixelColors.background
-                    : PixelColors.textMuted,
-              ),
-              const SizedBox(width: 6),
-            ],
-            Text(
-              label,
-              style: TextStyle(
-                fontFamily: PixelFonts.body,
-                fontSize: 15,
-                color: selected
-                    ? PixelColors.background
-                    : PixelColors.textPrimary,
-              ),
-            ),
-          ],
         ),
       ),
     );

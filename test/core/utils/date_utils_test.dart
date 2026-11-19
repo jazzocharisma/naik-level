@@ -32,4 +32,9 @@ void main() {
   test('formatDateId memberi dd/MM/yyyy', () {
     expect(formatDateId(DateTime(2026, 1, 2)), '02/01/2026');
   });
+
+  test('formatTimeId memberi HH:mm dengan padding', () {
+    expect(formatTimeId(DateTime(2026, 1, 2, 7, 5)), '07:05');
+    expect(formatTimeId(DateTime(2026, 1, 2, 23, 59)), '23:59');
+  });
 }

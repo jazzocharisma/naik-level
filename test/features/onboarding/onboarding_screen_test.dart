@@ -10,6 +10,8 @@ import 'package:naik_level/data/db/database_provider.dart';
 import 'package:naik_level/features/home/home_screen.dart';
 import 'package:naik_level/features/onboarding/onboarding_screen.dart';
 
+import '../../support/widget_test_utils.dart';
+
 void main() {
   late AppDatabase db;
 
@@ -84,5 +86,7 @@ void main() {
     expect(rows, hasLength(1));
     expect(rows.single.name, 'Raka');
     expect(rows.single.avatarId, 3);
+
+    await disposeWidgetTree(tester);
   });
 }

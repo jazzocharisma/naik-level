@@ -11,3 +11,6 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
   injectable, dan ADR-0002.
 - Onboarding 3 halaman tutorial (bisa dilewati), pembuatan karakter dengan
   6 avatar pixel programatik, dan edit nama/avatar di Profil.
+- Status screen (F2): kartu karakter (level & XP global, title), radar chart
+  hexagon 6 stat, daftar stat dengan progress bar beranimasi, dan ringkasan
+  streak/quest.

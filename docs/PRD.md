@@ -457,16 +457,16 @@ docs/                        # arsitektur, ADR, screenshot
 ### Minggu 1 — Fondasi
 - [ ] Buat repo GitHub, lisensi, struktur folder, lint, `.gitignore`
 - [ ] Setup Riverpod, go_router, Drift (skema awal + migrasi v1)
-- [ ] Design system dasar: tema, font, token warna, komponen `PixelButton`, `PixelPanel`, `PixelProgressBar`
-- [ ] Navigasi bawah (Home, Quest, Money, Recap, Profil)
-- [ ] CI GitHub Actions pertama (analyze + test)
-- [ ] ADR pertama
+- [x] Design system dasar: tema, font, token warna, komponen `PixelButton`, `PixelPanel`, `PixelProgressBar`
+- [x] Navigasi bawah (Home, Quest, Money, Recap, Profil)
+- [x] CI GitHub Actions pertama (analyze + test)
+- [x] ADR pertama
 
 ### Minggu 2 — Karakter, Stats, XP
-- [ ] Onboarding & pembuatan karakter (F1)
-- [ ] `game_config`, `level_calculator`, `xp_calculator` + unit test lengkap
-- [ ] Tabel `stats`, `xp_events`, repository XP (ledger + cache)
-- [ ] Status screen awal (F2) dengan radar chart
+- [x] Onboarding & pembuatan karakter (F1)
+- [x] `game_config`, `level_calculator`, `xp_calculator` + unit test lengkap
+- [x] Tabel `stats`, `xp_events`, repository XP (ledger + cache)
+- [x] Status screen awal (F2) dengan radar chart
 
 ### Minggu 3 — Activity Log → **MVP**
 - [ ] Kategori bawaan + form log aktivitas (F4)

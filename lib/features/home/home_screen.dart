@@ -1,71 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:naik_level/core/theme/pixel_colors.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
-import 'package:naik_level/core/widgets/pixel_progress_bar.dart';
+import 'package:naik_level/data/repositories/character_repository_provider.dart';
+import 'package:naik_level/features/home/home_providers.dart';
+import 'package:naik_level/features/home/widgets/hero_card.dart';
+import 'package:naik_level/features/home/widgets/stat_list_card.dart';
+import 'package:naik_level/features/home/widgets/stats_radar_card.dart';
+import 'package:naik_level/features/home/widgets/streak_quest_row.dart';
 
-// SEMENTARA: galeri komponen. Diganti Status Screen (F2) di Minggu 2.
-class HomeScreen extends StatefulWidget {
+/// Status screen (PRD F2).
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
+  void _showActivityComingSoon(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(content: Text('Form catat aktivitas segera hadir.')),
+      );
+  }
 
-class _HomeScreenState extends State<HomeScreen> {
-  double _xp = 0.3;
-
   @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final character = ref.watch(characterProvider);
+    final status = ref.watch(characterStatusProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Home')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          PixelPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('HERO  LV 1', style: textTheme.titleLarge),
-                const SizedBox(height: 12),
-                PixelProgressBar(value: _xp, semanticLabel: 'XP'),
-                const SizedBox(height: 8),
-                Text('${(_xp * 100).round()}% XP', style: textTheme.bodySmall),
-                const SizedBox(height: 12),
-                const PixelProgressBar(
-                  value: 0.6,
-                  color: PixelColors.statStr,
-                  semanticLabel: 'STR',
-                ),
-                const SizedBox(height: 12),
-                const PixelProgressBar(
-                  value: 0.8,
-                  color: PixelColors.statInt,
-                  semanticLabel: 'INT',
-                ),
+      appBar: AppBar(title: const Text('Status')),
+      body: character.when(
+        loading: () => const Center(child: Text('Memuat...')),
+        error: (error, _) => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Text('Gagal memuat karakter: $error'),
+          ),
+        ),
+        data: (profile) {
+          if (profile == null) {
+            return const Center(child: Text('Karakter tidak ditemukan.'));
+          }
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (status.hasValue) ...[
+                HeroCard(profile: profile, status: status.requireValue),
+              ] else if (status.hasError) ...[
+                PixelPanel(child: Text('Gagal memuat stat: ${status.error}')),
+              ] else ...[
+                const PixelPanel(child: Text('Memuat atribut...')),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          PixelButton(
-            label: '+10% XP',
-            icon: Icons.add,
-            onPressed: () => setState(() {
-              _xp = (_xp + 0.1).clamp(0.0, 1.0).toDouble();
-            }),
-          ),
-          const SizedBox(height: 12),
-          PixelButton(
-            label: 'RESET',
-            color: PixelColors.red,
-            foregroundColor: PixelColors.textPrimary,
-            onPressed: () => setState(() => _xp = 0),
-          ),
-          const SizedBox(height: 12),
-          const PixelButton(label: 'TERKUNCI', onPressed: null),
-        ],
+              const SizedBox(height: 16),
+              PixelButton(
+                label: 'CATAT AKTIVITAS',
+                icon: Icons.add,
+                onPressed: () => _showActivityComingSoon(context),
+              ),
+              const SizedBox(height: 16),
+              const StreakQuestRow(),
+              if (status.hasValue) ...[
+                const SizedBox(height: 16),
+                StatsRadarCard(stats: status.requireValue.stats),
+                const SizedBox(height: 16),
+                StatListCard(stats: status.requireValue.stats),
+              ],
+            ],
+          );
+        },
       ),
     );
   }

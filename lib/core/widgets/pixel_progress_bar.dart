@@ -8,6 +8,8 @@ class PixelProgressBar extends StatelessWidget {
     this.color = PixelColors.gold,
     this.segments = 10,
     this.height = 20,
+    this.animate = false,
+    this.animationDuration = const Duration(milliseconds: 600),
     this.semanticLabel,
     super.key,
   }) : assert(segments > 0, 'segments harus > 0');
@@ -16,6 +18,10 @@ class PixelProgressBar extends StatelessWidget {
   final Color color;
   final int segments;
   final double height;
+
+  /// Bila true, bar mengisi secara bertahap saat [value] berubah (PRD F2-AC5).
+  final bool animate;
+  final Duration animationDuration;
   final String? semanticLabel;
 
   /// Jumlah segmen terisi untuk [value] tertentu (nilai dibatasi 0..1).
@@ -28,7 +34,20 @@ class PixelProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filled = filledSegments(value, segments);
+    if (!animate) {
+      return _buildBar(value);
+    }
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: value),
+      duration: animationDuration,
+      curve: Curves.easeOut,
+      builder: (context, animatedValue, _) => _buildBar(animatedValue),
+    );
+  }
+
+  Widget _buildBar(double currentValue) {
+    final filled = filledSegments(currentValue, segments);
     final percent = (filled / segments * 100).round();
 
     return Semantics(

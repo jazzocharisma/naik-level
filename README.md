@@ -11,7 +11,7 @@
 networking, menabung), dapatkan XP, naikkan 6 stat karakter, buka achievement, dan pantau
 keuangan — semuanya offline-first dengan gaya pixel art.
 
-> 🚧 **Status:** Rilis 1 sedang dikerjakan (Minggu 2 — Karakter, Stats, XP).
+> 🚧 **Status:** Rilis 1 sedang dikerjakan (Minggu 3 — Activity Log/MVP).
 
 <!-- TODO (Minggu 8): GIF demo + screenshot -->
 
@@ -53,7 +53,8 @@ flutter test --coverage
 ## Roadmap
 
 - [x] Minggu 1 — Fondasi
-- [ ] Minggu 2 — Karakter, Stats, XP (sedang berjalan)
+- [x] Minggu 2 — Karakter, Stats, XP
+- [ ] Minggu 3 — Activity Log → MVP v0.1.0 (sedang berjalan)
 - [ ] Rilis 1 (v1.0.0) — Minggu 8
 - [ ] Rilis 2 — Backend, AI Coach, cloud sync, Health Connect, widget
 

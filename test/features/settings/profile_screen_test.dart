@@ -9,6 +9,8 @@ import 'package:naik_level/data/repositories/character_repository.dart';
 import 'package:naik_level/domain/clock.dart';
 import 'package:naik_level/features/settings/profile_screen.dart';
 
+import '../../support/widget_test_utils.dart';
+
 void main() {
   late AppDatabase db;
 
@@ -62,7 +64,6 @@ void main() {
 
     // Tutup tree lebih dulu agar drift membatalkan stream query (timer
     // pembatalan) sebelum flutter_test memeriksa timer yang tersisa.
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(milliseconds: 1));
+    await disposeWidgetTree(tester);
   });
 }

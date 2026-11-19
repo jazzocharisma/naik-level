@@ -6,6 +6,10 @@ import 'package:naik_level/core/theme/pixel_theme.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/data/db/app_database.dart';
 import 'package:naik_level/data/db/database_provider.dart';
+import 'package:naik_level/data/repositories/activity_repository.dart';
+import 'package:naik_level/data/repositories/xp_repository.dart';
+import 'package:naik_level/domain/clock.dart';
+import 'package:naik_level/domain/entities/difficulty.dart';
 import 'package:naik_level/features/activity/widgets/activity_log_sheet.dart';
 
 void main() {
@@ -140,5 +144,68 @@ void main() {
 
     final events = await db.select(db.xpEvents).get();
     expect(events.single.occurredOn, yesterday);
+  });
+
+  testWidgets('mode edit terisi dan menyimpan perubahan tanpa dobel XP', (
+    tester,
+  ) async {
+    final repo = ActivityRepository(
+      db,
+      xpRepository: XpRepository(db, clock: const SystemClock()),
+      clock: const SystemClock(),
+    );
+    final created = await repo.create(
+      categoryId: (await repo.getCategories()).first.id,
+      durationMinutes: 60,
+      difficulty: Difficulty.normal,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          theme: buildPixelTheme(),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Center(
+                child: ElevatedButton(
+                  onPressed: () =>
+                      showEditActivityLogSheet(context, log: created.log),
+                  child: const Text('EDIT'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('EDIT'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT AKTIVITAS'), findsOneWidget);
+    final durationField = tester.widget<TextField>(
+      find.descendant(
+        of: find.byKey(const Key('activity-duration')),
+        matching: find.byType(TextField),
+      ),
+    );
+    expect(durationField.controller?.text, '60');
+    expect(find.text('+90 XP'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('activity-duration')), '30');
+    await tester.pumpAndSettle();
+    expect(find.text('+45 XP'), findsOneWidget);
+
+    await tapSave(tester);
+
+    final rows = await db.select(db.activityLogs).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.durationMin, 30);
+    expect(rows.single.xpEarned, 45);
+
+    final events = await db.select(db.xpEvents).get();
+    expect(events, hasLength(1));
+    expect(events.single.amount, 45);
+    expect(events.single.sourceId, created.log.id);
   });
 }

@@ -86,12 +86,16 @@ class ActivityRepository {
   }
 
   /// Preview XP tanpa menulis apa pun (PRD F4-AC2).
+  ///
+  /// [excludeLogId] dipakai saat mengedit log supaya XP log lama tidak ikut
+  /// dihitung sebagai XP yang sudah didapat hari itu.
   Future<ActivityXpPreview> preview({
     required int categoryId,
     required int durationMinutes,
     required Difficulty difficulty,
     DateTime? loggedAt,
     int streakDays = 0,
+    int? excludeLogId,
   }) async {
     final category = await _requireCategory(categoryId);
     _validateDuration(durationMinutes);
@@ -100,6 +104,8 @@ class ActivityRepository {
     final earnedToday = await xpRepository.capRelevantXpEarnedOn(
       category.stat,
       when,
+      excludeSourceType: excludeLogId == null ? null : XpSourceType.activity,
+      excludeSourceId: excludeLogId,
     );
 
     return _preview(
@@ -200,6 +206,91 @@ class ActivityRepository {
     return result;
   }
 
+  /// Memperbarui log yang sudah ada (PRD F4-AC5).
+  ///
+  /// XP lama dihapus dari ledger lebih dulu, lalu XP baru dihitung memakai
+  /// daily cap pada tanggal log tersebut supaya log ini tidak terhitung dua
+  /// kali. Tanggal lama boleh dipertahankan walau sudah lewat jendela
+  /// backdate; hanya tanggal yang **diubah** yang dibatasi [ActivityWindow].
+  Future<ActivityLog> update({
+    required int id,
+    required int categoryId,
+    required int durationMinutes,
+    required Difficulty difficulty,
+    String? note,
+    DateTime? loggedAt,
+    int streakDays = 0,
+  }) async {
+    final existing = await _getLog(id);
+    final category = await _requireCategory(categoryId);
+    _validateDuration(durationMinutes);
+
+    final now = clock.now();
+    final when = loggedAt ?? existing.loggedAt.toLocal();
+    final dateChanged = localDateKey(when) != localDateKey(existing.loggedAt);
+    if (dateChanged && !ActivityWindow.isAllowed(loggedAt: when, now: now)) {
+      throw ArgumentError.value(
+        when,
+        'loggedAt',
+        'hanya boleh hari ini atau maksimal '
+            '${ActivityWindow.maxDaysBack} hari ke belakang',
+      );
+    }
+
+    final trimmedNote = _normalizeNote(note);
+    late ActivityLog updated;
+
+    await _db.transaction(() async {
+      // Hapus XP lama (sekaligus menghitung ulang cache stat lama).
+      await xpRepository.removeBySource(XpSourceType.activity, id);
+
+      final earnedToday = await xpRepository.capRelevantXpEarnedOn(
+        category.stat,
+        when,
+      );
+      final preview = _preview(
+        category: category,
+        durationMinutes: durationMinutes,
+        difficulty: difficulty,
+        streakDays: streakDays,
+        earnedToday: earnedToday,
+      );
+
+      await (_db.update(_db.activityLogs)..where((t) => t.id.equals(id))).write(
+        ActivityLogsCompanion(
+          categoryId: Value(categoryId),
+          durationMin: Value(durationMinutes),
+          difficulty: Value(difficulty.code),
+          note: Value(trimmedNote),
+          loggedAt: Value(when.toUtc()),
+          xpEarned: Value(preview.cappedXp),
+        ),
+      );
+
+      if (preview.cappedXp > 0) {
+        await xpRepository.award(
+          stat: category.stat,
+          amount: preview.cappedXp,
+          sourceType: XpSourceType.activity,
+          sourceId: id,
+          occurredAt: when,
+        );
+      }
+
+      updated = ActivityLog(
+        id: id,
+        categoryId: categoryId,
+        durationMinutes: durationMinutes,
+        difficulty: difficulty,
+        note: trimmedNote,
+        loggedAt: when.toUtc(),
+        xpEarned: preview.cappedXp,
+      );
+    });
+
+    return updated;
+  }
+
   /// Menghapus log beserta XP-nya lalu menghitung ulang cache stat
   /// (PRD F4-AC5, 7.8).
   Future<void> delete(int id) async {
@@ -207,6 +298,16 @@ class ActivityRepository {
       await xpRepository.removeBySource(XpSourceType.activity, id);
       await (_db.delete(_db.activityLogs)..where((t) => t.id.equals(id))).go();
     });
+  }
+
+  Future<ActivityLog> _getLog(int id) async {
+    final row = await (_db.select(
+      _db.activityLogs,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) {
+      throw ArgumentError.value(id, 'id', 'log aktivitas tidak ditemukan');
+    }
+    return _toLog(row);
   }
 
   ActivityXpPreview _preview({

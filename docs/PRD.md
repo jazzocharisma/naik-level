@@ -473,7 +473,7 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Daily cap & diminishing returns, preview XP
 - [x] Animasi +XP dan level-up
 - [x] Hapus log + hitung ulang XP (Riwayat Aktivitas)
-- [ ] Edit log aktivitas
+- [x] Edit log aktivitas (form terisi, XP dihitung ulang)
 - [ ] Halaman detail stat (F3)
 - [ ] **Rilis APK v0.1.0 (MVP)** di GitHub Releases
 

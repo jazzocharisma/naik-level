@@ -16,6 +16,7 @@ import 'package:naik_level/data/repositories/activity_repository.dart';
 import 'package:naik_level/data/repositories/activity_repository_provider.dart';
 import 'package:naik_level/domain/activity_window.dart';
 import 'package:naik_level/domain/entities/activity_category.dart';
+import 'package:naik_level/domain/entities/activity_log.dart';
 import 'package:naik_level/domain/entities/activity_log_result.dart';
 import 'package:naik_level/domain/entities/activity_xp_preview.dart';
 import 'package:naik_level/domain/entities/difficulty.dart';
@@ -34,11 +35,33 @@ Future<ActivityLogResult?> showActivityLogSheet(
   );
 }
 
-/// Form cepat catat aktivitas (PRD F4-AC1/AC2/AC6).
+/// Membuka form edit log yang sudah ada (PRD F4-AC5).
+Future<ActivityLog?> showEditActivityLogSheet(
+  BuildContext context, {
+  required ActivityLog log,
+}) {
+  return showModalBottomSheet<ActivityLog>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => ActivityLogSheet(initialLog: log),
+  );
+}
+
+/// Form cepat catat/edit aktivitas (PRD F4-AC1/AC2/AC5/AC6).
 class ActivityLogSheet extends ConsumerStatefulWidget {
-  const ActivityLogSheet({this.initialDate, super.key});
+  const ActivityLogSheet({this.initialDate, this.initialLog, super.key})
+    : assert(
+        initialDate == null || initialLog == null,
+        'isi salah satu: initialDate atau initialLog',
+      );
 
   final DateTime? initialDate;
+
+  /// Bila diisi, sheet berjalan dalam mode edit.
+  final ActivityLog? initialLog;
+
+  bool get isEditing => initialLog != null;
 
   @override
   ConsumerState<ActivityLogSheet> createState() => _ActivityLogSheetState();
@@ -63,7 +86,17 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
   @override
   void initState() {
     super.initState();
-    _loggedAt = widget.initialDate ?? ref.read(clockProvider).now();
+    final log = widget.initialLog;
+    _loggedAt =
+        log?.loggedAt.toLocal() ??
+        widget.initialDate ??
+        ref.read(clockProvider).now();
+    if (log != null) {
+      _categoryId = log.categoryId;
+      _difficulty = log.difficulty;
+      _durationController.text = '${log.durationMinutes}';
+      _noteController.text = log.note ?? '';
+    }
     _loadCategories();
   }
 
@@ -83,7 +116,11 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
     }
     setState(() {
       _categories = categories;
-      _categoryId = categories.isEmpty ? null : categories.first.id;
+      final current = _categoryId;
+      final hasCurrent = categories.any((c) => c.id == current);
+      if (!hasCurrent) {
+        _categoryId = categories.isEmpty ? null : categories.first.id;
+      }
     });
     await _refreshPreview();
   }
@@ -109,6 +146,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
           durationMinutes: minutes,
           difficulty: _difficulty,
           loggedAt: _loggedAt,
+          excludeLogId: widget.initialLog?.id,
         );
     if (!mounted || token != _previewToken) {
       return;
@@ -116,17 +154,32 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
     setState(() => _preview = preview);
   }
 
-  Future<void> _pickDate() async {
+  /// Tanggal paling awal yang boleh dipilih. Log lama yang sedang diedit tetap
+  /// boleh mempertahankan tanggalnya walau sudah lewat jendela backdate.
+  DateTime get _earliestDate {
     final now = ref.read(clockProvider).now();
     final today = startOfLocalDay(now);
-    final earliest = DateTime(
+    final cutoff = DateTime(
       today.year,
       today.month,
       today.day - ActivityWindow.maxDaysBack,
     );
+    final existing = widget.initialLog;
+    if (existing == null) {
+      return cutoff;
+    }
+    final existingDay = startOfLocalDay(existing.loggedAt.toLocal());
+    return existingDay.isBefore(cutoff) ? existingDay : cutoff;
+  }
+
+  Future<void> _pickDate() async {
+    final now = ref.read(clockProvider).now();
+    final today = startOfLocalDay(now);
+    final earliest = _earliestDate;
+    final initial = _loggedAt.isBefore(earliest) ? earliest : _loggedAt;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _loggedAt,
+      initialDate: initial,
       firstDate: earliest,
       lastDate: today,
     );
@@ -148,18 +201,33 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
       _error = null;
     });
 
+    final repository = ref.read(activityRepositoryProvider);
+    final durationMinutes = int.parse(_durationController.text.trim());
+
     try {
-      final result = await ref
-          .read(activityRepositoryProvider)
-          .create(
-            categoryId: _categoryId!,
-            durationMinutes: int.parse(_durationController.text.trim()),
-            difficulty: _difficulty,
-            note: _noteController.text,
-            loggedAt: _loggedAt,
-          );
-      if (mounted) {
-        Navigator.of(context).pop(result);
+      if (widget.initialLog case final log?) {
+        final updated = await repository.update(
+          id: log.id,
+          categoryId: _categoryId!,
+          durationMinutes: durationMinutes,
+          difficulty: _difficulty,
+          note: _noteController.text,
+          loggedAt: _loggedAt,
+        );
+        if (mounted) {
+          Navigator.of(context).pop(updated);
+        }
+      } else {
+        final result = await repository.create(
+          categoryId: _categoryId!,
+          durationMinutes: durationMinutes,
+          difficulty: _difficulty,
+          note: _noteController.text,
+          loggedAt: _loggedAt,
+        );
+        if (mounted) {
+          Navigator.of(context).pop(result);
+        }
       }
     } on Object catch (error) {
       if (mounted) {
@@ -204,7 +272,10 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Text('CATAT AKTIVITAS', style: textTheme.titleLarge),
+                  Text(
+                    widget.isEditing ? 'EDIT AKTIVITAS' : 'CATAT AKTIVITAS',
+                    style: textTheme.titleLarge,
+                  ),
                   const SizedBox(height: 16),
                   _CategoryDropdown(
                     categories: _categories,
@@ -325,7 +396,11 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
                   const SizedBox(height: 16),
                   PixelButton(
                     key: const Key('activity-save'),
-                    label: _saving ? 'MENYIMPAN...' : 'SIMPAN LOG',
+                    label: _saving
+                        ? 'MENYIMPAN...'
+                        : widget.isEditing
+                        ? 'SIMPAN PERUBAHAN'
+                        : 'SIMPAN LOG',
                     icon: Icons.check,
                     onPressed: _saving ? null : _save,
                   ),

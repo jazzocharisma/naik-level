@@ -66,18 +66,33 @@ class XpRepository {
   /// XP [day] yang **terkena daily cap** (PRD 7.4), yaitu semua sumber kecuali
   /// quest. Gunakan hasil ini sebagai `earnedToday` di
   /// `XpCalculator.applyDailyCap`.
-  Future<int> capRelevantXpEarnedOn(StatKey stat, DateTime day) {
+  ///
+  /// Saat mengedit log, event milik log itu sendiri harus diabaikan agar XP
+  /// lama tidak ikut terhitung dua kali.
+  Future<int> capRelevantXpEarnedOn(
+    StatKey stat,
+    DateTime day, {
+    XpSourceType? excludeSourceType,
+    int? excludeSourceId,
+  }) {
     final dayKey = localDateKey(day);
     final exemptCodes = [
       for (final type in XpSourceType.values)
         if (!type.countsTowardsDailyCap) type.code,
     ];
-    return _sum(
-      _db.selectOnly(_db.xpEvents)
-        ..where(_db.xpEvents.statKey.equals(stat.code))
-        ..where(_db.xpEvents.occurredOn.equals(dayKey))
-        ..where(_db.xpEvents.sourceType.isNotIn(exemptCodes)),
-    );
+    final query = _db.selectOnly(_db.xpEvents)
+      ..where(_db.xpEvents.statKey.equals(stat.code))
+      ..where(_db.xpEvents.occurredOn.equals(dayKey))
+      ..where(_db.xpEvents.sourceType.isNotIn(exemptCodes));
+
+    if (excludeSourceType != null && excludeSourceId != null) {
+      query.where(
+        _db.xpEvents.sourceType.isNotValue(excludeSourceType.code) |
+            _db.xpEvents.sourceId.isNotValue(excludeSourceId),
+      );
+    }
+
+    return _sum(query);
   }
 
   /// Mencatat satu perubahan XP dan memperbarui cache.

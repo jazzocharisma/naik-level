@@ -91,6 +91,26 @@ void main() {
       expect(preview.cappedXp, 60); // 30 @100% + 60 @50%
       expect(preview.isCapped, isTrue);
     });
+
+    test('excludeLogId mengabaikan XP log yang sedang diedit', () async {
+      final gym = await category('Latihan Beban');
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+      );
+
+      final preview = await repo.preview(
+        categoryId: gym.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+        excludeLogId: result.log.id,
+      );
+
+      expect(preview.earnedToday, 0);
+      expect(preview.cappedXp, 90);
+      expect(preview.isCapped, isFalse);
+    });
   });
 
   group('create', () {
@@ -291,6 +311,104 @@ void main() {
           categoryId: 9999,
           durationMinutes: 30,
           difficulty: Difficulty.easy,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('update', () {
+    test('mengubah field dan menulis ulang XP tanpa menggandakan', () async {
+      final gym = await category('Latihan Beban');
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+        note: 'lama',
+      );
+
+      final updated = await repo.update(
+        id: result.log.id,
+        categoryId: gym.id,
+        durationMinutes: 30,
+        difficulty: Difficulty.hard,
+        note: '  baru  ',
+      );
+
+      expect(updated.durationMinutes, 30);
+      expect(updated.difficulty, Difficulty.hard);
+      expect(updated.note, 'baru');
+      expect(updated.xpEarned, 59); // 45 * 1.3, log lama diabaikan cap-nya
+
+      final logs = await db.select(db.activityLogs).get();
+      expect(logs, hasLength(1));
+      expect(logs.single.durationMin, 30);
+
+      final events = await db.select(db.xpEvents).get();
+      expect(events, hasLength(1));
+      expect(events.single.amount, 59);
+      expect(events.single.sourceId, result.log.id);
+      expect(await xp.totalXp(StatKey.str), 59);
+    });
+
+    test('memindahkan XP ke stat baru saat kategori berubah', () async {
+      final gym = await category('Latihan Beban');
+      final book = await category('Membaca');
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+      );
+
+      final updated = await repo.update(
+        id: result.log.id,
+        categoryId: book.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+      );
+
+      expect(updated.categoryId, book.id);
+      expect(updated.xpEarned, 60);
+      expect(await xp.totalXp(StatKey.str), 0);
+      expect(await xp.totalXp(StatKey.intelligence), 60);
+
+      final stats = await xp.getStats();
+      expect(stats.singleWhere((s) => s.statKey == StatKey.str).totalXp, 0);
+      expect(
+        stats.singleWhere((s) => s.statKey == StatKey.intelligence).totalXp,
+        60,
+      );
+    });
+
+    test('menolak log yang tidak ada', () async {
+      final gym = await category('Latihan Beban');
+
+      expect(
+        () => repo.update(
+          id: 999,
+          categoryId: gym.id,
+          durationMinutes: 30,
+          difficulty: Difficulty.normal,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('menolak tanggal baru di luar jendela backdate', () async {
+      final gym = await category('Latihan Beban');
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 30,
+        difficulty: Difficulty.normal,
+      );
+
+      expect(
+        () => repo.update(
+          id: result.log.id,
+          categoryId: gym.id,
+          durationMinutes: 30,
+          difficulty: Difficulty.normal,
+          loggedAt: DateTime(2026, 9, 1, 9),
         ),
         throwsArgumentError,
       );

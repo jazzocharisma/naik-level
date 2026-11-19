@@ -24,3 +24,5 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
   saat level stat naik (`ActivityLogResult` membawa kondisi sebelum/sesudah).
 - Halaman Riwayat Aktivitas: daftar log terbaru, filter tanggal & stat, serta
   hapus log dengan konfirmasi (ledger dikoreksi dan cache stat dihitung ulang).
+- Edit log aktivitas dari Riwayat: form terisi otomatis, preview XP mengabaikan
+  XP log lama agar daily cap tidak terhitung dua kali.

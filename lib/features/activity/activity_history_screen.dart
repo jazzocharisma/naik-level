@@ -14,8 +14,9 @@ import 'package:naik_level/domain/entities/activity_category.dart';
 import 'package:naik_level/domain/entities/activity_log.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/features/activity/activity_providers.dart';
+import 'package:naik_level/features/activity/widgets/activity_log_sheet.dart';
 
-/// Daftar log aktivitas dengan filter tanggal/stat dan hapus log
+/// Daftar log aktivitas dengan filter tanggal/stat, edit, dan hapus log
 /// (PRD F4-AC5/AC7).
 class ActivityHistoryScreen extends ConsumerStatefulWidget {
   const ActivityHistoryScreen({super.key});
@@ -50,6 +51,20 @@ class _ActivityHistoryScreenState extends ConsumerState<ActivityHistoryScreen> {
       return;
     }
     ref.read(activityFilterProvider.notifier).setDay(picked);
+  }
+
+  Future<void> _openEdit(ActivityLog log) async {
+    final updated = await showEditActivityLogSheet(context, log: log);
+    if (updated == null || !mounted) {
+      return;
+    }
+
+    final xp = updated.xpEarned > 0
+        ? '+${updated.xpEarned} XP'
+        : '0 XP (daily cap)';
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text('Log diperbarui • $xp')));
   }
 
   Future<void> _confirmDelete(ActivityLog log) async {
@@ -226,6 +241,7 @@ class _ActivityHistoryScreenState extends ConsumerState<ActivityHistoryScreen> {
                     _LogTile(
                       log: log,
                       category: categoryById[log.categoryId],
+                      onEdit: () => _openEdit(log),
                       onDelete: () => _confirmDelete(log),
                     ),
                     const SizedBox(height: 12),
@@ -244,11 +260,13 @@ class _LogTile extends StatelessWidget {
   const _LogTile({
     required this.log,
     required this.category,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final ActivityLog log;
   final ActivityCategory? category;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
@@ -321,6 +339,12 @@ class _LogTile extends StatelessWidget {
                 ],
               ],
             ),
+          ),
+          IconButton(
+            key: Key('activity-edit-${log.id}'),
+            tooltip: 'Edit log',
+            icon: const Icon(Icons.edit_outlined, color: PixelColors.gold),
+            onPressed: onEdit,
           ),
           IconButton(
             key: Key('activity-delete-${log.id}'),

@@ -127,6 +127,39 @@ void main() {
     await disposeWidgetTree(tester);
   });
 
+  testWidgets('edit log memperbarui durasi dan XP', (tester) async {
+    final log = await seed(categoryName: 'Latihan Beban', minutes: 60);
+    await pumpScreen(tester);
+
+    await tester.tap(find.byKey(Key('activity-edit-${log.id}')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('EDIT AKTIVITAS'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('activity-duration')), '30');
+    await tester.pumpAndSettle();
+
+    final save = find.byKey(const Key('activity-save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log diperbarui • +45 XP'), findsOneWidget);
+    expect(find.textContaining('30 mnt'), findsOneWidget);
+
+    final rows = await db.select(db.activityLogs).get();
+    expect(rows, hasLength(1));
+    expect(rows.single.durationMin, 30);
+    expect(rows.single.xpEarned, 45);
+
+    final events = await db.select(db.xpEvents).get();
+    expect(events, hasLength(1));
+    expect(events.single.amount, 45);
+
+    await disposeWidgetTree(tester);
+  });
+
   testWidgets('hapus log meminta konfirmasi lalu menghapus XP', (tester) async {
     final log = await seed(categoryName: 'Latihan Beban', minutes: 60);
     await pumpScreen(tester);

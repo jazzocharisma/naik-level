@@ -6,3 +6,6 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 
 ### Added
 - Struktur repositori awal, lint, CI, dokumentasi PRD.
+- Konfigurasi game, kalkulator level, dan kalkulator XP dengan unit test.
+- Repository XP berbasis ledger `xp_events` + cache `stats`, `Clock`
+  injectable, dan ADR-0002.

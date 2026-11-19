@@ -1026,6 +1026,923 @@ class XpEventsCompanion extends UpdateCompanion<XpEvent> {
   }
 }
 
+class $ActivityCategoriesTable extends ActivityCategories
+    with TableInfo<$ActivityCategoriesTable, ActivityCategoryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityCategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statKeyMeta = const VerificationMeta(
+    'statKey',
+  );
+  @override
+  late final GeneratedColumn<String> statKey = GeneratedColumn<String>(
+    'stat_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stats (stat_key)',
+    ),
+  );
+  static const VerificationMeta _xpRateMeta = const VerificationMeta('xpRate');
+  @override
+  late final GeneratedColumn<double> xpRate = GeneratedColumn<double>(
+    'xp_rate',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isCustomMeta = const VerificationMeta(
+    'isCustom',
+  );
+  @override
+  late final GeneratedColumn<bool> isCustom = GeneratedColumn<bool>(
+    'is_custom',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_custom" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    statKey,
+    xpRate,
+    icon,
+    isCustom,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityCategoryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('stat_key')) {
+      context.handle(
+        _statKeyMeta,
+        statKey.isAcceptableOrUnknown(data['stat_key']!, _statKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statKeyMeta);
+    }
+    if (data.containsKey('xp_rate')) {
+      context.handle(
+        _xpRateMeta,
+        xpRate.isAcceptableOrUnknown(data['xp_rate']!, _xpRateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_xpRateMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconMeta);
+    }
+    if (data.containsKey('is_custom')) {
+      context.handle(
+        _isCustomMeta,
+        isCustom.isAcceptableOrUnknown(data['is_custom']!, _isCustomMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityCategoryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityCategoryRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      statKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stat_key'],
+      )!,
+      xpRate: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}xp_rate'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      isCustom: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_custom'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivityCategoriesTable createAlias(String alias) {
+    return $ActivityCategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityCategoryRow extends DataClass
+    implements Insertable<ActivityCategoryRow> {
+  final int id;
+  final String name;
+  final String statKey;
+  final double xpRate;
+  final String icon;
+  final bool isCustom;
+  const ActivityCategoryRow({
+    required this.id,
+    required this.name,
+    required this.statKey,
+    required this.xpRate,
+    required this.icon,
+    required this.isCustom,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['stat_key'] = Variable<String>(statKey);
+    map['xp_rate'] = Variable<double>(xpRate);
+    map['icon'] = Variable<String>(icon);
+    map['is_custom'] = Variable<bool>(isCustom);
+    return map;
+  }
+
+  ActivityCategoriesCompanion toCompanion(bool nullToAbsent) {
+    return ActivityCategoriesCompanion(
+      id: Value(id),
+      name: Value(name),
+      statKey: Value(statKey),
+      xpRate: Value(xpRate),
+      icon: Value(icon),
+      isCustom: Value(isCustom),
+    );
+  }
+
+  factory ActivityCategoryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityCategoryRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      statKey: serializer.fromJson<String>(json['statKey']),
+      xpRate: serializer.fromJson<double>(json['xpRate']),
+      icon: serializer.fromJson<String>(json['icon']),
+      isCustom: serializer.fromJson<bool>(json['isCustom']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'statKey': serializer.toJson<String>(statKey),
+      'xpRate': serializer.toJson<double>(xpRate),
+      'icon': serializer.toJson<String>(icon),
+      'isCustom': serializer.toJson<bool>(isCustom),
+    };
+  }
+
+  ActivityCategoryRow copyWith({
+    int? id,
+    String? name,
+    String? statKey,
+    double? xpRate,
+    String? icon,
+    bool? isCustom,
+  }) => ActivityCategoryRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    statKey: statKey ?? this.statKey,
+    xpRate: xpRate ?? this.xpRate,
+    icon: icon ?? this.icon,
+    isCustom: isCustom ?? this.isCustom,
+  );
+  ActivityCategoryRow copyWithCompanion(ActivityCategoriesCompanion data) {
+    return ActivityCategoryRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      statKey: data.statKey.present ? data.statKey.value : this.statKey,
+      xpRate: data.xpRate.present ? data.xpRate.value : this.xpRate,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      isCustom: data.isCustom.present ? data.isCustom.value : this.isCustom,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityCategoryRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('statKey: $statKey, ')
+          ..write('xpRate: $xpRate, ')
+          ..write('icon: $icon, ')
+          ..write('isCustom: $isCustom')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, statKey, xpRate, icon, isCustom);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityCategoryRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.statKey == this.statKey &&
+          other.xpRate == this.xpRate &&
+          other.icon == this.icon &&
+          other.isCustom == this.isCustom);
+}
+
+class ActivityCategoriesCompanion extends UpdateCompanion<ActivityCategoryRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> statKey;
+  final Value<double> xpRate;
+  final Value<String> icon;
+  final Value<bool> isCustom;
+  const ActivityCategoriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.statKey = const Value.absent(),
+    this.xpRate = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.isCustom = const Value.absent(),
+  });
+  ActivityCategoriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String statKey,
+    required double xpRate,
+    required String icon,
+    this.isCustom = const Value.absent(),
+  }) : name = Value(name),
+       statKey = Value(statKey),
+       xpRate = Value(xpRate),
+       icon = Value(icon);
+  static Insertable<ActivityCategoryRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? statKey,
+    Expression<double>? xpRate,
+    Expression<String>? icon,
+    Expression<bool>? isCustom,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (statKey != null) 'stat_key': statKey,
+      if (xpRate != null) 'xp_rate': xpRate,
+      if (icon != null) 'icon': icon,
+      if (isCustom != null) 'is_custom': isCustom,
+    });
+  }
+
+  ActivityCategoriesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? statKey,
+    Value<double>? xpRate,
+    Value<String>? icon,
+    Value<bool>? isCustom,
+  }) {
+    return ActivityCategoriesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      statKey: statKey ?? this.statKey,
+      xpRate: xpRate ?? this.xpRate,
+      icon: icon ?? this.icon,
+      isCustom: isCustom ?? this.isCustom,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (statKey.present) {
+      map['stat_key'] = Variable<String>(statKey.value);
+    }
+    if (xpRate.present) {
+      map['xp_rate'] = Variable<double>(xpRate.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (isCustom.present) {
+      map['is_custom'] = Variable<bool>(isCustom.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityCategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('statKey: $statKey, ')
+          ..write('xpRate: $xpRate, ')
+          ..write('icon: $icon, ')
+          ..write('isCustom: $isCustom')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivityLogsTable extends ActivityLogs
+    with TableInfo<$ActivityLogsTable, ActivityLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivityLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES activity_categories (id)',
+    ),
+  );
+  static const VerificationMeta _durationMinMeta = const VerificationMeta(
+    'durationMin',
+  );
+  @override
+  late final GeneratedColumn<int> durationMin = GeneratedColumn<int>(
+    'duration_min',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _difficultyMeta = const VerificationMeta(
+    'difficulty',
+  );
+  @override
+  late final GeneratedColumn<String> difficulty = GeneratedColumn<String>(
+    'difficulty',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _loggedAtMeta = const VerificationMeta(
+    'loggedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> loggedAt = GeneratedColumn<DateTime>(
+    'logged_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _xpEarnedMeta = const VerificationMeta(
+    'xpEarned',
+  );
+  @override
+  late final GeneratedColumn<int> xpEarned = GeneratedColumn<int>(
+    'xp_earned',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    categoryId,
+    durationMin,
+    difficulty,
+    note,
+    loggedAt,
+    createdAt,
+    xpEarned,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivityLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('duration_min')) {
+      context.handle(
+        _durationMinMeta,
+        durationMin.isAcceptableOrUnknown(
+          data['duration_min']!,
+          _durationMinMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_durationMinMeta);
+    }
+    if (data.containsKey('difficulty')) {
+      context.handle(
+        _difficultyMeta,
+        difficulty.isAcceptableOrUnknown(data['difficulty']!, _difficultyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_difficultyMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('logged_at')) {
+      context.handle(
+        _loggedAtMeta,
+        loggedAt.isAcceptableOrUnknown(data['logged_at']!, _loggedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_loggedAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('xp_earned')) {
+      context.handle(
+        _xpEarnedMeta,
+        xpEarned.isAcceptableOrUnknown(data['xp_earned']!, _xpEarnedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivityLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivityLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      )!,
+      durationMin: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}duration_min'],
+      )!,
+      difficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficulty'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      loggedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}logged_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      xpEarned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}xp_earned'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivityLogsTable createAlias(String alias) {
+    return $ActivityLogsTable(attachedDatabase, alias);
+  }
+}
+
+class ActivityLogRow extends DataClass implements Insertable<ActivityLogRow> {
+  final int id;
+  final int categoryId;
+  final int durationMin;
+
+  /// easy | normal | hard
+  final String difficulty;
+  final String? note;
+
+  /// Instan UTC waktu aktivitas terjadi.
+  final DateTime loggedAt;
+  final DateTime createdAt;
+
+  /// XP yang benar-benar dikreditkan saat log dibuat (setelah daily cap).
+  final int xpEarned;
+  const ActivityLogRow({
+    required this.id,
+    required this.categoryId,
+    required this.durationMin,
+    required this.difficulty,
+    this.note,
+    required this.loggedAt,
+    required this.createdAt,
+    required this.xpEarned,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['category_id'] = Variable<int>(categoryId);
+    map['duration_min'] = Variable<int>(durationMin);
+    map['difficulty'] = Variable<String>(difficulty);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['logged_at'] = Variable<DateTime>(loggedAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['xp_earned'] = Variable<int>(xpEarned);
+    return map;
+  }
+
+  ActivityLogsCompanion toCompanion(bool nullToAbsent) {
+    return ActivityLogsCompanion(
+      id: Value(id),
+      categoryId: Value(categoryId),
+      durationMin: Value(durationMin),
+      difficulty: Value(difficulty),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      loggedAt: Value(loggedAt),
+      createdAt: Value(createdAt),
+      xpEarned: Value(xpEarned),
+    );
+  }
+
+  factory ActivityLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivityLogRow(
+      id: serializer.fromJson<int>(json['id']),
+      categoryId: serializer.fromJson<int>(json['categoryId']),
+      durationMin: serializer.fromJson<int>(json['durationMin']),
+      difficulty: serializer.fromJson<String>(json['difficulty']),
+      note: serializer.fromJson<String?>(json['note']),
+      loggedAt: serializer.fromJson<DateTime>(json['loggedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      xpEarned: serializer.fromJson<int>(json['xpEarned']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'categoryId': serializer.toJson<int>(categoryId),
+      'durationMin': serializer.toJson<int>(durationMin),
+      'difficulty': serializer.toJson<String>(difficulty),
+      'note': serializer.toJson<String?>(note),
+      'loggedAt': serializer.toJson<DateTime>(loggedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'xpEarned': serializer.toJson<int>(xpEarned),
+    };
+  }
+
+  ActivityLogRow copyWith({
+    int? id,
+    int? categoryId,
+    int? durationMin,
+    String? difficulty,
+    Value<String?> note = const Value.absent(),
+    DateTime? loggedAt,
+    DateTime? createdAt,
+    int? xpEarned,
+  }) => ActivityLogRow(
+    id: id ?? this.id,
+    categoryId: categoryId ?? this.categoryId,
+    durationMin: durationMin ?? this.durationMin,
+    difficulty: difficulty ?? this.difficulty,
+    note: note.present ? note.value : this.note,
+    loggedAt: loggedAt ?? this.loggedAt,
+    createdAt: createdAt ?? this.createdAt,
+    xpEarned: xpEarned ?? this.xpEarned,
+  );
+  ActivityLogRow copyWithCompanion(ActivityLogsCompanion data) {
+    return ActivityLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      durationMin: data.durationMin.present
+          ? data.durationMin.value
+          : this.durationMin,
+      difficulty: data.difficulty.present
+          ? data.difficulty.value
+          : this.difficulty,
+      note: data.note.present ? data.note.value : this.note,
+      loggedAt: data.loggedAt.present ? data.loggedAt.value : this.loggedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      xpEarned: data.xpEarned.present ? data.xpEarned.value : this.xpEarned,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLogRow(')
+          ..write('id: $id, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('note: $note, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('xpEarned: $xpEarned')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    categoryId,
+    durationMin,
+    difficulty,
+    note,
+    loggedAt,
+    createdAt,
+    xpEarned,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivityLogRow &&
+          other.id == this.id &&
+          other.categoryId == this.categoryId &&
+          other.durationMin == this.durationMin &&
+          other.difficulty == this.difficulty &&
+          other.note == this.note &&
+          other.loggedAt == this.loggedAt &&
+          other.createdAt == this.createdAt &&
+          other.xpEarned == this.xpEarned);
+}
+
+class ActivityLogsCompanion extends UpdateCompanion<ActivityLogRow> {
+  final Value<int> id;
+  final Value<int> categoryId;
+  final Value<int> durationMin;
+  final Value<String> difficulty;
+  final Value<String?> note;
+  final Value<DateTime> loggedAt;
+  final Value<DateTime> createdAt;
+  final Value<int> xpEarned;
+  const ActivityLogsCompanion({
+    this.id = const Value.absent(),
+    this.categoryId = const Value.absent(),
+    this.durationMin = const Value.absent(),
+    this.difficulty = const Value.absent(),
+    this.note = const Value.absent(),
+    this.loggedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.xpEarned = const Value.absent(),
+  });
+  ActivityLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required int categoryId,
+    required int durationMin,
+    required String difficulty,
+    this.note = const Value.absent(),
+    required DateTime loggedAt,
+    required DateTime createdAt,
+    this.xpEarned = const Value.absent(),
+  }) : categoryId = Value(categoryId),
+       durationMin = Value(durationMin),
+       difficulty = Value(difficulty),
+       loggedAt = Value(loggedAt),
+       createdAt = Value(createdAt);
+  static Insertable<ActivityLogRow> custom({
+    Expression<int>? id,
+    Expression<int>? categoryId,
+    Expression<int>? durationMin,
+    Expression<String>? difficulty,
+    Expression<String>? note,
+    Expression<DateTime>? loggedAt,
+    Expression<DateTime>? createdAt,
+    Expression<int>? xpEarned,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (categoryId != null) 'category_id': categoryId,
+      if (durationMin != null) 'duration_min': durationMin,
+      if (difficulty != null) 'difficulty': difficulty,
+      if (note != null) 'note': note,
+      if (loggedAt != null) 'logged_at': loggedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (xpEarned != null) 'xp_earned': xpEarned,
+    });
+  }
+
+  ActivityLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? categoryId,
+    Value<int>? durationMin,
+    Value<String>? difficulty,
+    Value<String?>? note,
+    Value<DateTime>? loggedAt,
+    Value<DateTime>? createdAt,
+    Value<int>? xpEarned,
+  }) {
+    return ActivityLogsCompanion(
+      id: id ?? this.id,
+      categoryId: categoryId ?? this.categoryId,
+      durationMin: durationMin ?? this.durationMin,
+      difficulty: difficulty ?? this.difficulty,
+      note: note ?? this.note,
+      loggedAt: loggedAt ?? this.loggedAt,
+      createdAt: createdAt ?? this.createdAt,
+      xpEarned: xpEarned ?? this.xpEarned,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
+    }
+    if (durationMin.present) {
+      map['duration_min'] = Variable<int>(durationMin.value);
+    }
+    if (difficulty.present) {
+      map['difficulty'] = Variable<String>(difficulty.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (loggedAt.present) {
+      map['logged_at'] = Variable<DateTime>(loggedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (xpEarned.present) {
+      map['xp_earned'] = Variable<int>(xpEarned.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivityLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('categoryId: $categoryId, ')
+          ..write('durationMin: $durationMin, ')
+          ..write('difficulty: $difficulty, ')
+          ..write('note: $note, ')
+          ..write('loggedAt: $loggedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('xpEarned: $xpEarned')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SettingsTable extends Settings with TableInfo<$SettingsTable, Setting> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1239,6 +2156,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $StatsTable stats = $StatsTable(this);
   late final $XpEventsTable xpEvents = $XpEventsTable(this);
+  late final $ActivityCategoriesTable activityCategories =
+      $ActivityCategoriesTable(this);
+  late final $ActivityLogsTable activityLogs = $ActivityLogsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final Index xpEventsStatDay = Index(
     'xp_events_stat_day',
@@ -1252,6 +2172,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     playerCharacters,
     stats,
     xpEvents,
+    activityCategories,
+    activityLogs,
     settings,
     xpEventsStatDay,
   ];
@@ -1481,6 +2403,33 @@ final class $$StatsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<
+    $ActivityCategoriesTable,
+    List<ActivityCategoryRow>
+  >
+  _activityCategoriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.activityCategories,
+        aliasName: 'stats__stat_key__activity_categories__stat_key',
+      );
+
+  $$ActivityCategoriesTableProcessedTableManager get activityCategoriesRefs {
+    final manager =
+        $$ActivityCategoriesTableTableManager(
+          $_db,
+          $_db.activityCategories,
+        ).filter(
+          (f) => f.statKey.statKey.sqlEquals($_itemColumn<String>('stat_key')!),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _activityCategoriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StatsTableFilterComposer extends Composer<_$AppDatabase, $StatsTable> {
@@ -1522,6 +2471,31 @@ class $$StatsTableFilterComposer extends Composer<_$AppDatabase, $StatsTable> {
           }) => $$XpEventsTableFilterComposer(
             $db: $db,
             $table: $db.xpEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> activityCategoriesRefs(
+    Expression<bool> Function($$ActivityCategoriesTableFilterComposer f) f,
+  ) {
+    final $$ActivityCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.activityCategories,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivityCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.activityCategories,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1599,6 +2573,32 @@ class $$StatsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> activityCategoriesRefs<T extends Object>(
+    Expression<T> Function($$ActivityCategoriesTableAnnotationComposer a) f,
+  ) {
+    final $$ActivityCategoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.statKey,
+          referencedTable: $db.activityCategories,
+          getReferencedColumn: (t) => t.statKey,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivityCategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.activityCategories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$StatsTableTableManager
@@ -1614,7 +2614,10 @@ class $$StatsTableTableManager
           $$StatsTableUpdateCompanionBuilder,
           (Stat, $$StatsTableReferences),
           Stat,
-          PrefetchHooks Function({bool xpEventsRefs})
+          PrefetchHooks Function({
+            bool xpEventsRefs,
+            bool activityCategoriesRefs,
+          })
         > {
   $$StatsTableTableManager(_$AppDatabase db, $StatsTable table)
     : super(
@@ -1659,30 +2662,59 @@ class $$StatsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({xpEventsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (xpEventsRefs) db.xpEvents],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (xpEventsRefs)
-                    await $_getPrefetchedData<Stat, $StatsTable, XpEvent>(
-                      currentTable: table,
-                      referencedTable: $$StatsTableReferences
-                          ._xpEventsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$StatsTableReferences(db, table, p0).xpEventsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.statKey == item.statKey,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({xpEventsRefs = false, activityCategoriesRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (xpEventsRefs) db.xpEvents,
+                    if (activityCategoriesRefs) db.activityCategories,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (xpEventsRefs)
+                        await $_getPrefetchedData<Stat, $StatsTable, XpEvent>(
+                          currentTable: table,
+                          referencedTable: $$StatsTableReferences
+                              ._xpEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StatsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).xpEventsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.statKey == item.statKey,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (activityCategoriesRefs)
+                        await $_getPrefetchedData<
+                          Stat,
+                          $StatsTable,
+                          ActivityCategoryRow
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StatsTableReferences
+                              ._activityCategoriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StatsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).activityCategoriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.statKey == item.statKey,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1699,7 +2731,7 @@ typedef $$StatsTableProcessedTableManager =
       $$StatsTableUpdateCompanionBuilder,
       (Stat, $$StatsTableReferences),
       Stat,
-      PrefetchHooks Function({bool xpEventsRefs})
+      PrefetchHooks Function({bool xpEventsRefs, bool activityCategoriesRefs})
     >;
 typedef $$XpEventsTableCreateCompanionBuilder = XpEventsCompanion Function({
   Value<int> id,
@@ -2050,6 +3082,810 @@ typedef $$XpEventsTableProcessedTableManager =
       XpEvent,
       PrefetchHooks Function({bool statKey})
     >;
+typedef $$ActivityCategoriesTableCreateCompanionBuilder =
+    ActivityCategoriesCompanion Function({
+      Value<int> id,
+      required String name,
+      required String statKey,
+      required double xpRate,
+      required String icon,
+      Value<bool> isCustom,
+    });
+typedef $$ActivityCategoriesTableUpdateCompanionBuilder =
+    ActivityCategoriesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> statKey,
+      Value<double> xpRate,
+      Value<String> icon,
+      Value<bool> isCustom,
+    });
+
+final class $$ActivityCategoriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ActivityCategoriesTable,
+          ActivityCategoryRow
+        > {
+  $$ActivityCategoriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StatsTable _statKeyTable(_$AppDatabase db) =>
+      db.stats.createAlias('activity_categories__stat_key__stats__stat_key');
+
+  $$StatsTableProcessedTableManager get statKey {
+    final $_column = $_itemColumn<String>('stat_key')!;
+
+    final manager = $$StatsTableTableManager(
+      $_db,
+      $_db.stats,
+    ).filter((f) => f.statKey.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_statKeyTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ActivityLogsTable, List<ActivityLogRow>>
+  _activityLogsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.activityLogs,
+    aliasName: 'activity_categories__id__activity_logs__category_id',
+  );
+
+  $$ActivityLogsTableProcessedTableManager get activityLogsRefs {
+    final manager = $$ActivityLogsTableTableManager(
+      $_db,
+      $_db.activityLogs,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_activityLogsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ActivityCategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityCategoriesTable> {
+  $$ActivityCategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get xpRate => $composableBuilder(
+    column: $table.xpRate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCustom => $composableBuilder(
+    column: $table.isCustom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StatsTableFilterComposer get statKey {
+    final $$StatsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableFilterComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> activityLogsRefs(
+    Expression<bool> Function($$ActivityLogsTableFilterComposer f) f,
+  ) {
+    final $$ActivityLogsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.activityLogs,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivityLogsTableFilterComposer(
+            $db: $db,
+            $table: $db.activityLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ActivityCategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityCategoriesTable> {
+  $$ActivityCategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get xpRate => $composableBuilder(
+    column: $table.xpRate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCustom => $composableBuilder(
+    column: $table.isCustom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StatsTableOrderingComposer get statKey {
+    final $$StatsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivityCategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityCategoriesTable> {
+  $$ActivityCategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<double> get xpRate =>
+      $composableBuilder(column: $table.xpRate, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCustom =>
+      $composableBuilder(column: $table.isCustom, builder: (column) => column);
+
+  $$StatsTableAnnotationComposer get statKey {
+    final $$StatsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> activityLogsRefs<T extends Object>(
+    Expression<T> Function($$ActivityLogsTableAnnotationComposer a) f,
+  ) {
+    final $$ActivityLogsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.activityLogs,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivityLogsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.activityLogs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ActivityCategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivityCategoriesTable,
+          ActivityCategoryRow,
+          $$ActivityCategoriesTableFilterComposer,
+          $$ActivityCategoriesTableOrderingComposer,
+          $$ActivityCategoriesTableAnnotationComposer,
+          $$ActivityCategoriesTableCreateCompanionBuilder,
+          $$ActivityCategoriesTableUpdateCompanionBuilder,
+          (ActivityCategoryRow, $$ActivityCategoriesTableReferences),
+          ActivityCategoryRow,
+          PrefetchHooks Function({bool statKey, bool activityLogsRefs})
+        > {
+  $$ActivityCategoriesTableTableManager(
+    _$AppDatabase db,
+    $ActivityCategoriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityCategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityCategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityCategoriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> statKey = const Value.absent(),
+                Value<double> xpRate = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<bool> isCustom = const Value.absent(),
+              }) => ActivityCategoriesCompanion(
+                id: id,
+                name: name,
+                statKey: statKey,
+                xpRate: xpRate,
+                icon: icon,
+                isCustom: isCustom,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String statKey,
+                required double xpRate,
+                required String icon,
+                Value<bool> isCustom = const Value.absent(),
+              }) => ActivityCategoriesCompanion.insert(
+                id: id,
+                name: name,
+                statKey: statKey,
+                xpRate: xpRate,
+                icon: icon,
+                isCustom: isCustom,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActivityCategoriesTable, ActivityCategoryRow>(
+                    table,
+                  ),
+                  $$ActivityCategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({statKey = false, activityLogsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (activityLogsRefs) db.activityLogs],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (statKey) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.statKey,
+                        referencedTable: $$ActivityCategoriesTableReferences
+                            ._statKeyTable(db),
+                        referencedColumn: $$ActivityCategoriesTableReferences
+                            ._statKeyTable(db)
+                            .statKey,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (activityLogsRefs)
+                    await $_getPrefetchedData<
+                      ActivityCategoryRow,
+                      $ActivityCategoriesTable,
+                      ActivityLogRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ActivityCategoriesTableReferences
+                          ._activityLogsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ActivityCategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).activityLogsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.categoryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ActivityCategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivityCategoriesTable,
+      ActivityCategoryRow,
+      $$ActivityCategoriesTableFilterComposer,
+      $$ActivityCategoriesTableOrderingComposer,
+      $$ActivityCategoriesTableAnnotationComposer,
+      $$ActivityCategoriesTableCreateCompanionBuilder,
+      $$ActivityCategoriesTableUpdateCompanionBuilder,
+      (ActivityCategoryRow, $$ActivityCategoriesTableReferences),
+      ActivityCategoryRow,
+      PrefetchHooks Function({bool statKey, bool activityLogsRefs})
+    >;
+typedef $$ActivityLogsTableCreateCompanionBuilder =
+    ActivityLogsCompanion Function({
+      Value<int> id,
+      required int categoryId,
+      required int durationMin,
+      required String difficulty,
+      Value<String?> note,
+      required DateTime loggedAt,
+      required DateTime createdAt,
+      Value<int> xpEarned,
+    });
+typedef $$ActivityLogsTableUpdateCompanionBuilder =
+    ActivityLogsCompanion Function({
+      Value<int> id,
+      Value<int> categoryId,
+      Value<int> durationMin,
+      Value<String> difficulty,
+      Value<String?> note,
+      Value<DateTime> loggedAt,
+      Value<DateTime> createdAt,
+      Value<int> xpEarned,
+    });
+
+final class $$ActivityLogsTableReferences
+    extends BaseReferences<_$AppDatabase, $ActivityLogsTable, ActivityLogRow> {
+  $$ActivityLogsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ActivityCategoriesTable _categoryIdTable(_$AppDatabase db) => db
+      .activityCategories
+      .createAlias('activity_logs__category_id__activity_categories__id');
+
+  $$ActivityCategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<int>('category_id')!;
+
+    final manager = $$ActivityCategoriesTableTableManager(
+      $_db,
+      $_db.activityCategories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ActivityLogsTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get xpEarned => $composableBuilder(
+    column: $table.xpEarned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ActivityCategoriesTableFilterComposer get categoryId {
+    final $$ActivityCategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.activityCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivityCategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.activityCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivityLogsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get loggedAt => $composableBuilder(
+    column: $table.loggedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get xpEarned => $composableBuilder(
+    column: $table.xpEarned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ActivityCategoriesTableOrderingComposer get categoryId {
+    final $$ActivityCategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.activityCategories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivityCategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.activityCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivityLogsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivityLogsTable> {
+  $$ActivityLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get durationMin => $composableBuilder(
+    column: $table.durationMin,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficulty => $composableBuilder(
+    column: $table.difficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get loggedAt =>
+      $composableBuilder(column: $table.loggedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get xpEarned =>
+      $composableBuilder(column: $table.xpEarned, builder: (column) => column);
+
+  $$ActivityCategoriesTableAnnotationComposer get categoryId {
+    final $$ActivityCategoriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.categoryId,
+          referencedTable: $db.activityCategories,
+          getReferencedColumn: (t) => t.id,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivityCategoriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.activityCategories,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return composer;
+  }
+}
+
+class $$ActivityLogsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivityLogsTable,
+          ActivityLogRow,
+          $$ActivityLogsTableFilterComposer,
+          $$ActivityLogsTableOrderingComposer,
+          $$ActivityLogsTableAnnotationComposer,
+          $$ActivityLogsTableCreateCompanionBuilder,
+          $$ActivityLogsTableUpdateCompanionBuilder,
+          (ActivityLogRow, $$ActivityLogsTableReferences),
+          ActivityLogRow,
+          PrefetchHooks Function({bool categoryId})
+        > {
+  $$ActivityLogsTableTableManager(_$AppDatabase db, $ActivityLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivityLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ActivityLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ActivityLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> categoryId = const Value.absent(),
+                Value<int> durationMin = const Value.absent(),
+                Value<String> difficulty = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime> loggedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> xpEarned = const Value.absent(),
+              }) => ActivityLogsCompanion(
+                id: id,
+                categoryId: categoryId,
+                durationMin: durationMin,
+                difficulty: difficulty,
+                note: note,
+                loggedAt: loggedAt,
+                createdAt: createdAt,
+                xpEarned: xpEarned,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int categoryId,
+                required int durationMin,
+                required String difficulty,
+                Value<String?> note = const Value.absent(),
+                required DateTime loggedAt,
+                required DateTime createdAt,
+                Value<int> xpEarned = const Value.absent(),
+              }) => ActivityLogsCompanion.insert(
+                id: id,
+                categoryId: categoryId,
+                durationMin: durationMin,
+                difficulty: difficulty,
+                note: note,
+                loggedAt: loggedAt,
+                createdAt: createdAt,
+                xpEarned: xpEarned,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ActivityLogsTable, ActivityLogRow>(table),
+                  $$ActivityLogsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({categoryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$ActivityLogsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$ActivityLogsTableReferences
+                            ._categoryIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ActivityLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivityLogsTable,
+      ActivityLogRow,
+      $$ActivityLogsTableFilterComposer,
+      $$ActivityLogsTableOrderingComposer,
+      $$ActivityLogsTableAnnotationComposer,
+      $$ActivityLogsTableCreateCompanionBuilder,
+      $$ActivityLogsTableUpdateCompanionBuilder,
+      (ActivityLogRow, $$ActivityLogsTableReferences),
+      ActivityLogRow,
+      PrefetchHooks Function({bool categoryId})
+    >;
 typedef $$SettingsTableCreateCompanionBuilder = SettingsCompanion Function({
   required String key,
   required String value,
@@ -2194,6 +4030,10 @@ class $AppDatabaseManager {
       $$StatsTableTableManager(_db, _db.stats);
   $$XpEventsTableTableManager get xpEvents =>
       $$XpEventsTableTableManager(_db, _db.xpEvents);
+  $$ActivityCategoriesTableTableManager get activityCategories =>
+      $$ActivityCategoriesTableTableManager(_db, _db.activityCategories);
+  $$ActivityLogsTableTableManager get activityLogs =>
+      $$ActivityLogsTableTableManager(_db, _db.activityLogs);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
 }

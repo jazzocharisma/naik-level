@@ -39,6 +39,43 @@ class XpEvents extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Kategori aktivitas (PRD 8). `icon` menyimpan **kunci** ikon (mis. `gym`),
+/// bukan codepoint, agar tidak bergantung pada tree-shaking ikon Flutter.
+@DataClassName('ActivityCategoryRow')
+class ActivityCategories extends Table {
+  @override
+  String get tableName => 'activity_categories';
+
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  TextColumn get statKey => text().references(Stats, #statKey)();
+  RealColumn get xpRate => real()();
+  TextColumn get icon => text()();
+  BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+}
+
+/// Log aktivitas yang dicatat pengguna (PRD F4).
+@DataClassName('ActivityLogRow')
+class ActivityLogs extends Table {
+  @override
+  String get tableName => 'activity_logs';
+
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get categoryId => integer().references(ActivityCategories, #id)();
+  IntColumn get durationMin => integer()();
+
+  /// easy | normal | hard
+  TextColumn get difficulty => text()();
+  TextColumn get note => text().nullable()();
+
+  /// Instan UTC waktu aktivitas terjadi.
+  DateTimeColumn get loggedAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  /// XP yang benar-benar dikreditkan saat log dibuat (setelah daily cap).
+  IntColumn get xpEarned => integer().withDefault(const Constant(0))();
+}
+
 class Settings extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();

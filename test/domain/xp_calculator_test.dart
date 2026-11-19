@@ -115,4 +115,63 @@ void main() {
       expect(cap(-5, 0), 0);
     });
   });
+
+  group('activityPreview', () {
+    test('tanpa XP hari ini: raw = efektif', () {
+      final preview = calc.activityPreview(
+        durationMinutes: 60,
+        categoryRate: 1.0,
+        difficulty: Difficulty.normal,
+        streakDays: 0,
+        earnedToday: 0,
+      );
+
+      expect(preview.rawXp, 60);
+      expect(preview.cappedXp, 60);
+      expect(preview.isCapped, isFalse);
+      expect(preview.lostXp, 0);
+    });
+
+    test('melewati daily cap: raw tetap, efektif berkurang', () {
+      final preview = calc.activityPreview(
+        durationMinutes: 60,
+        categoryRate: 1.0,
+        difficulty: Difficulty.normal,
+        streakDays: 0,
+        earnedToday: 120,
+      );
+
+      expect(preview.rawXp, 60);
+      expect(preview.cappedXp, 30);
+      expect(preview.isCapped, isTrue);
+      expect(preview.lostXp, 30);
+      expect(preview.earnedToday, 120);
+    });
+
+    test('cap penuh: efektif 0 tetapi raw tetap positif', () {
+      final preview = calc.activityPreview(
+        durationMinutes: 60,
+        categoryRate: 1.0,
+        difficulty: Difficulty.normal,
+        streakDays: 0,
+        earnedToday: 400,
+      );
+
+      expect(preview.rawXp, 60);
+      expect(preview.cappedXp, 0);
+    });
+
+    test('earnedToday negatif dianggap 0', () {
+      final preview = calc.activityPreview(
+        durationMinutes: 60,
+        categoryRate: 1.0,
+        difficulty: Difficulty.normal,
+        streakDays: 0,
+        earnedToday: -30,
+      );
+
+      expect(preview.cappedXp, 60);
+      expect(preview.earnedToday, 0);
+    });
+  });
 }

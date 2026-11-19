@@ -14,3 +14,6 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 - Status screen (F2): kartu karakter (level & XP global, title), radar chart
   hexagon 6 stat, daftar stat dengan progress bar beranimasi, dan ringkasan
   streak/quest.
+- Kategori aktivitas bawaan (20), skema v2 `activity_categories` +
+  `activity_logs` dengan migrasi, dan `ActivityRepository` yang mencatat log,
+  menerapkan daily cap/diminishing returns, serta menghitung ulang XP.

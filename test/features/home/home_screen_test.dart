@@ -133,8 +133,37 @@ void main() {
     await disposeWidgetTree(tester);
   });
 
-  testWidgets('menyimpan aktivitas menampilkan XP di snackbar', (tester) async {
+  testWidgets('menyimpan aktivitas menampilkan animasi +XP', (tester) async {
     await seedCharacter('Raka');
+    await pumpHome(tester);
+
+    await tester.tap(find.text('CATAT AKTIVITAS'));
+    await tester.pumpAndSettle();
+    final save = find.byKey(const Key('activity-save'));
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+
+    // Tunggu sheet tertutup, lalu animasi +XP muncul.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('+45 XP'), findsOneWidget);
+    expect(find.text('STR'), findsWidgets);
+
+    await tester.pumpAndSettle();
+    expect(find.text('+45 XP'), findsNothing);
+
+    await disposeWidgetTree(tester);
+  });
+
+  testWidgets('level naik menampilkan dialog level-up', (tester) async {
+    await seedCharacter('Raka');
+    await xp.award(
+      stat: StatKey.str,
+      amount: 90,
+      sourceType: XpSourceType.activity,
+    );
     await pumpHome(tester);
 
     await tester.tap(find.text('CATAT AKTIVITAS'));
@@ -145,7 +174,13 @@ void main() {
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('+45 XP dicatat!'), findsOneWidget);
+    expect(find.text('LEVEL UP!'), findsOneWidget);
+    expect(find.text('LV 1  →  LV 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('levelup-close')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('LEVEL UP!'), findsNothing);
 
     await disposeWidgetTree(tester);
   });

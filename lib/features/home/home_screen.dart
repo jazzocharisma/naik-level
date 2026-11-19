@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:naik_level/core/theme/stat_visuals.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/data/repositories/character_repository_provider.dart';
 import 'package:naik_level/features/activity/widgets/activity_log_sheet.dart';
+import 'package:naik_level/features/activity/widgets/level_up_dialog.dart';
+import 'package:naik_level/features/activity/widgets/xp_gain_overlay.dart';
 import 'package:naik_level/features/home/home_providers.dart';
 import 'package:naik_level/features/home/widgets/hero_card.dart';
 import 'package:naik_level/features/home/widgets/stat_list_card.dart';
@@ -15,18 +18,40 @@ class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   Future<void> _openActivityForm(BuildContext context) async {
-    final log = await showActivityLogSheet(context);
-    if (log == null || !context.mounted) {
+    final result = await showActivityLogSheet(context);
+    if (result == null || !context.mounted) {
       return;
     }
 
-    final message = log.xpEarned > 0
-        ? '+${log.xpEarned} XP dicatat!'
-        : 'Aktivitas tercatat • daily cap tercapai, 0 XP';
+    if (result.xpEarned <= 0) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Aktivitas tercatat • daily cap tercapai, 0 XP'),
+          ),
+        );
+      return;
+    }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    final stat = result.before.statKey;
+    await XpGainOverlay.show(
+      context,
+      amount: result.xpEarned,
+      statCode: stat.code,
+      color: colorForStat(stat),
+    );
+    if (!context.mounted) {
+      return;
+    }
+
+    if (result.leveledUp) {
+      await showLevelUpDialog(
+        context,
+        before: result.before,
+        after: result.after,
+      );
+    }
   }
 
   @override

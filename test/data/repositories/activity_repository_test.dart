@@ -97,14 +97,15 @@ void main() {
     test('menulis log, ledger, dan cache stat', () async {
       final gym = await category('Latihan Beban');
 
-      final log = await repo.create(
+      final result = await repo.create(
         categoryId: gym.id,
         durationMinutes: 60,
         difficulty: Difficulty.normal,
         note: '  sesi pagi  ',
       );
+      final log = result.log;
 
-      expect(log.xpEarned, 90);
+      expect(result.xpEarned, 90);
       expect(log.note, 'sesi pagi');
       expect(log.difficulty, Difficulty.normal);
 
@@ -122,6 +123,43 @@ void main() {
 
       final stats = await xp.getStats();
       expect(stats.singleWhere((s) => s.statKey == StatKey.str).totalXp, 90);
+    });
+
+    test('melaporkan kondisi stat sebelum dan sesudah', () async {
+      final gym = await category('Latihan Beban');
+      await xp.award(
+        stat: StatKey.str,
+        amount: 90,
+        sourceType: XpSourceType.activity,
+        sourceId: 999,
+      );
+
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 60,
+        difficulty: Difficulty.normal,
+      );
+
+      // 90 XP sudah didapat → entri 90 XP berikutnya terkena cap jadi 60 XP.
+      expect(result.before.totalXp, 90);
+      expect(result.before.level, 1);
+      expect(result.after.totalXp, 150);
+      expect(result.after.level, 2);
+      expect(result.leveledUp, isTrue);
+    });
+
+    test('leveledUp false bila level tidak berubah', () async {
+      final gym = await category('Latihan Beban');
+
+      final result = await repo.create(
+        categoryId: gym.id,
+        durationMinutes: 30,
+        difficulty: Difficulty.normal,
+      );
+
+      expect(result.before.level, 1);
+      expect(result.after.level, 1);
+      expect(result.leveledUp, isFalse);
     });
 
     test('log berikutnya terkena diminishing returns', () async {
@@ -268,7 +306,7 @@ void main() {
         difficulty: Difficulty.normal,
       );
 
-      await repo.delete(log.id);
+      await repo.delete(log.log.id);
 
       expect(await db.select(db.activityLogs).get(), isEmpty);
       expect(await db.select(db.xpEvents).get(), isEmpty);
@@ -306,10 +344,10 @@ void main() {
 
       final todayLogs = await repo.watchLogs(day: today).first;
       expect(todayLogs, hasLength(2));
-      expect(todayLogs.map((l) => l.id), isNot(contains(old.id)));
+      expect(todayLogs.map((l) => l.id), isNot(contains(old.log.id)));
 
       final strLogs = await repo.watchLogs(stat: StatKey.str).first;
-      expect(strLogs.map((l) => l.id).toList(), [latest.id, old.id]);
+      expect(strLogs.map((l) => l.id).toList(), [latest.log.id, old.log.id]);
 
       final intLogs = await repo.watchLogs(stat: StatKey.intelligence).first;
       expect(intLogs, hasLength(1));

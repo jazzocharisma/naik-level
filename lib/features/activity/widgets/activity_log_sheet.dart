@@ -15,17 +15,17 @@ import 'package:naik_level/data/repositories/activity_repository.dart';
 import 'package:naik_level/data/repositories/activity_repository_provider.dart';
 import 'package:naik_level/domain/activity_window.dart';
 import 'package:naik_level/domain/entities/activity_category.dart';
-import 'package:naik_level/domain/entities/activity_log.dart';
+import 'package:naik_level/domain/entities/activity_log_result.dart';
 import 'package:naik_level/domain/entities/activity_xp_preview.dart';
 import 'package:naik_level/domain/entities/difficulty.dart';
 
-/// Membuka form catat aktivitas. Mengembalikan log yang tersimpan, atau null
+/// Membuka form catat aktivitas. Mengembalikan hasil yang tersimpan, atau null
 /// bila pengguna menutup sheet.
-Future<ActivityLog?> showActivityLogSheet(
+Future<ActivityLogResult?> showActivityLogSheet(
   BuildContext context, {
   DateTime? initialDate,
 }) {
-  return showModalBottomSheet<ActivityLog>(
+  return showModalBottomSheet<ActivityLogResult>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -148,7 +148,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
     });
 
     try {
-      final log = await ref
+      final result = await ref
           .read(activityRepositoryProvider)
           .create(
             categoryId: _categoryId!,
@@ -158,7 +158,7 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
             loggedAt: _loggedAt,
           );
       if (mounted) {
-        Navigator.of(context).pop(log);
+        Navigator.of(context).pop(result);
       }
     } on Object catch (error) {
       if (mounted) {

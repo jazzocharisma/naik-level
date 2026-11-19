@@ -32,6 +32,19 @@ class XpRepository {
     return _toProgressList(rows);
   }
 
+  /// Snapshot satu stat dari cache `stats`.
+  Future<StatProgress> statProgress(StatKey stat) async {
+    final row = await (_db.select(
+      _db.stats,
+    )..where((t) => t.statKey.equals(stat.code))).getSingle();
+
+    return StatProgress(
+      statKey: stat,
+      totalXp: row.totalXp,
+      levelProgress: _levelCalculator.progress(row.totalXp),
+    );
+  }
+
   /// Total XP dari seluruh ledger stat tertentu.
   Future<int> totalXp(StatKey stat) {
     return _sum(

@@ -20,3 +20,5 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 - Form catat aktivitas (bottom sheet): pilih kategori, durasi, kesulitan,
   catatan, tanggal (maksimal 7 hari ke belakang), preview XP real-time, dan
   snackbar `+XP` di Home.
+- Animasi `+XP` melayang setelah log tersimpan dan dialog level-up beranimasi
+  saat level stat naik (`ActivityLogResult` membawa kondisi sebelum/sesudah).

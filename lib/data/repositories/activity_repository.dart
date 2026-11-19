@@ -6,6 +6,7 @@ import 'package:naik_level/domain/activity_window.dart';
 import 'package:naik_level/domain/clock.dart';
 import 'package:naik_level/domain/entities/activity_category.dart';
 import 'package:naik_level/domain/entities/activity_log.dart';
+import 'package:naik_level/domain/entities/activity_log_result.dart';
 import 'package:naik_level/domain/entities/activity_xp_preview.dart';
 import 'package:naik_level/domain/entities/difficulty.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
@@ -114,8 +115,9 @@ class ActivityRepository {
   /// lalu memperbarui cache stat dalam satu transaksi.
   ///
   /// [loggedAt] boleh mundur maksimal [ActivityWindow.maxDaysBack] hari
-  /// (PRD F4-AC6).
-  Future<ActivityLog> create({
+  /// (PRD F4-AC6). Hasilnya memuat kondisi stat sebelum/sesudah agar UI bisa
+  /// menampilkan animasi +XP dan level-up (PRD F4-AC3).
+  Future<ActivityLogResult> create({
     required int categoryId,
     required int durationMinutes,
     required Difficulty difficulty,
@@ -140,9 +142,10 @@ class ActivityRepository {
     final trimmedNote = _normalizeNote(note);
     final createdAt = now.toUtc();
 
-    late ActivityLog log;
+    late ActivityLogResult result;
 
     await _db.transaction(() async {
+      final before = await xpRepository.statProgress(category.stat);
       final earnedToday = await xpRepository.capRelevantXpEarnedOn(
         category.stat,
         when,
@@ -169,28 +172,32 @@ class ActivityRepository {
             ),
           );
 
-      if (preview.cappedXp > 0) {
-        await xpRepository.award(
-          stat: category.stat,
-          amount: preview.cappedXp,
-          sourceType: XpSourceType.activity,
-          sourceId: id,
-          occurredAt: when,
-        );
-      }
+      final after = preview.cappedXp > 0
+          ? await xpRepository.award(
+              stat: category.stat,
+              amount: preview.cappedXp,
+              sourceType: XpSourceType.activity,
+              sourceId: id,
+              occurredAt: when,
+            )
+          : before;
 
-      log = ActivityLog(
-        id: id,
-        categoryId: categoryId,
-        durationMinutes: durationMinutes,
-        difficulty: difficulty,
-        note: trimmedNote,
-        loggedAt: when.toUtc(),
-        xpEarned: preview.cappedXp,
+      result = ActivityLogResult(
+        log: ActivityLog(
+          id: id,
+          categoryId: categoryId,
+          durationMinutes: durationMinutes,
+          difficulty: difficulty,
+          note: trimmedNote,
+          loggedAt: when.toUtc(),
+          xpEarned: preview.cappedXp,
+        ),
+        before: before,
+        after: after,
       );
     });
 
-    return log;
+    return result;
   }
 
   /// Menghapus log beserta XP-nya lalu menghitung ulang cache stat

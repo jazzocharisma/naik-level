@@ -471,7 +471,7 @@ docs/                        # arsitektur, ADR, screenshot
 ### Minggu 3 — Activity Log → **MVP**
 - [x] Kategori bawaan + form log aktivitas (F4)
 - [x] Daily cap & diminishing returns, preview XP
-- [ ] Animasi +XP dan level-up
+- [x] Animasi +XP dan level-up
 - [ ] Edit/hapus log + hitung ulang XP
 - [ ] Halaman detail stat (F3)
 - [ ] **Rilis APK v0.1.0 (MVP)** di GitHub Releases

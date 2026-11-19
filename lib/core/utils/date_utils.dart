@@ -18,3 +18,11 @@ DateTime startOfLocalDay(DateTime dateTime) {
   final local = dateTime.toLocal();
   return DateTime(local.year, local.month, local.day);
 }
+
+/// Tanggal ringkas `dd/MM/yyyy` untuk tampilan.
+String formatDateId(DateTime dateTime) {
+  final local = dateTime.toLocal();
+  final day = local.day.toString().padLeft(2, '0');
+  final month = local.month.toString().padLeft(2, '0');
+  return '$day/$month/${local.year}';
+}

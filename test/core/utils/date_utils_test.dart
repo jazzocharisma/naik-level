@@ -28,4 +28,8 @@ void main() {
     expect(result.minute, 0);
     expect(result.second, 0);
   });
+
+  test('formatDateId memberi dd/MM/yyyy', () {
+    expect(formatDateId(DateTime(2026, 1, 2)), '02/01/2026');
+  });
 }

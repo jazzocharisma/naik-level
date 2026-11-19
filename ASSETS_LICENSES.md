@@ -6,3 +6,4 @@ Catat **setiap** aset eksternal di sini (sumber, pembuat, lisensi, tautan).
 |---|---|---|---|---|
 | Press Start 2P | Font | CodeMan38 | OFL 1.1 | Google Fonts |
 | Pixelify Sans | Font | Stefie Justprince | OFL 1.1 | Google Fonts |
+| Avatar pixel (6 desain) | Sprite programatik | Naik Level | MIT | `lib/core/avatar/avatar_catalog.dart` |

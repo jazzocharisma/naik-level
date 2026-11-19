@@ -9,3 +9,5 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 - Konfigurasi game, kalkulator level, dan kalkulator XP dengan unit test.
 - Repository XP berbasis ledger `xp_events` + cache `stats`, `Clock`
   injectable, dan ADR-0002.
+- Onboarding 3 halaman tutorial (bisa dilewati), pembuatan karakter dengan
+  6 avatar pixel programatik, dan edit nama/avatar di Profil.

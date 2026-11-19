@@ -25,4 +25,19 @@ abstract final class PixelColors {
   static const statCha = Color(0xFFF472B6);
   static const statDis = Color(0xFFFB923C);
   static const statWlt = gold;
+
+  // Palet avatar (dipakai `AvatarCatalog`)
+  static const skinLight = Color(0xFFF2C79B);
+  static const skinTan = Color(0xFFE0AC7E);
+  static const skinDark = Color(0xFFC68B59);
+  static const hairBrown = Color(0xFF8B5A2B);
+  static const hairPurple = Color(0xFF7C3AED);
+  static const hairSlate = Color(0xFF475569);
+  static const hairSteel = Color(0xFFCBD5E1);
+  static const hairGreen = Color(0xFF4D7C0F);
+  static const hairPink = Color(0xFFF472B6);
+  static const mouth = Color(0xFF9B4D4D);
+  static const steel = Color(0xFF94A3B8);
+  static const steelDark = Color(0xFF64748B);
+  static const yellow = Color(0xFFFDE047);
 }

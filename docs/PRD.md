@@ -476,7 +476,11 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Edit log aktivitas (form terisi, XP dihitung ulang)
 - [x] Halaman detail stat (F3-AC2): XP, grafik 30 hari, log terbaru
   (dibuka dari Radar & daftar STAT di Home)
-- [ ] **Rilis APK v0.1.0 (MVP)** di GitHub Releases
+- [x] **Rilis APK v0.1.0 (MVP)** — konfigurasi & build `flutter build apk
+  --release` sampai sukses
+
+> Catatan: pembuatan GitHub Release dengan upload APK ikut dalam
+> `docs/RELEASE.md`; jalankan saat semuanya dikumpulkan.
 
 ### Minggu 4 — Quest, Achievement, Streak
 - [ ] Streak + freeze + `Clock` injectable + test (F9)

@@ -1,9 +1,12 @@
 import 'package:drift/drift.dart';
 import 'package:naik_level/data/db/app_database.dart';
+import 'package:naik_level/data/repositories/xp_repository.dart';
 import 'package:naik_level/domain/entities/budget.dart';
 import 'package:naik_level/domain/entities/money_category.dart';
 import 'package:naik_level/domain/entities/money_transaction.dart';
+import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/wallet.dart';
+import 'package:naik_level/domain/entities/xp_source_type.dart';
 
 /// Akses lapisan data: transaksi, dompet, kategori, budget (PRD F8).
 class MoneyRepository {
@@ -244,15 +247,42 @@ class MoneyRepository {
     };
   }
 
-  /// Cek apakah pengguna sudah mencatat transaksi hari ini (untuk Wealth XP).
-  Future<bool> hasTransactionToday(DateTime today) async {
-    final rows = await (_db.select(_db.transactions)
-          ..where((t) =>
-              t.occurredAt.year.equals(today.year) &
-              t.occurredAt.month.equals(today.month) &
-              t.occurredAt.day.equals(today.day)))
-        .get();
-    return rows.isNotEmpty;
+  /// Cek apakah bulan ini sudah ditutup (PRD 7.6).
+  Future<bool> isMonthClosed(String month) async {
+    final row = await (_db.select(_db.settings)
+          ..where((s) => s.key.equals('money_closed_$month')))
+        .getSingleOrNull();
+    return row?.value == 'true';
+  }
+
+  /// Tutup bulan dan berikan bonus +100 XP WLT jika di bawah budget total (PRD F8-AC8).
+  Future<bool> closeMonth(String month, {required XpRepository xpRepo}) async {
+    if (await isMonthClosed(month)) return false;
+
+    final budgets = await getBudgetStatusForMonth(month);
+    if (budgets.isEmpty) return false;
+
+    final totalLimit = budgets.fold<int>(0, (sum, b) => sum + b.budget.limitAmount);
+    final totalSpent = budgets.fold<int>(0, (sum, b) => sum + b.spent);
+
+    if (totalSpent <= totalLimit && totalLimit > 0) {
+      final now = DateTime.now();
+      // Bonus akhir bulan TIDAK kena daily cap (PRD 7.6-283)
+      await xpRepo.award(
+        stat: StatKey.wlt,
+        amount: 100,
+        sourceType: XpSourceType.achievement, // Pakai achievement agar tidak kena cap (atau buat source baru)
+        occurredAt: now,
+      );
+    }
+
+    await _db.into(_db.settings).insertOnConflictUpdate(
+          SettingsCompanion.insert(
+            key: 'money_closed_$month',
+            value: 'true',
+          ),
+        );
+    return true;
   }
 
   // Helpers

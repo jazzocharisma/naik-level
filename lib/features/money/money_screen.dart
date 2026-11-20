@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/app/providers.dart';
+import 'package:naik_level/core/game_config.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/utils/currency_formatter.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
@@ -16,6 +17,7 @@ import 'package:naik_level/domain/entities/money_transaction.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/wallet.dart';
 import 'package:naik_level/domain/entities/xp_source_type.dart';
+import 'package:naik_level/domain/xp_calculator.dart';
 import 'package:naik_level/features/achievements/achievement_providers.dart';
 
 class MoneyScreen extends ConsumerWidget {
@@ -144,10 +146,29 @@ class MoneyScreen extends ConsumerWidget {
                         color: PixelColors.textPrimary,
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.add, color: PixelColors.gold, size: 16),
-                      onPressed: () => _showBudgetDialog(context, ref, currentMonth),
-                      tooltip: 'Atur Budget',
+                    Row(
+                      children: [
+                        FutureBuilder<bool>(
+                          future: repo.isMonthClosed(currentMonth),
+                          builder: (context, snapshot) {
+                            if (snapshot.data == true) {
+                              return const Icon(Icons.check_circle, color: PixelColors.green, size: 16);
+                            }
+                            return TextButton(
+                              onPressed: () => _showCloseMonthDialog(context, ref, currentMonth),
+                              child: const Text(
+                                'TUTUP BULAN',
+                                style: TextStyle(fontFamily: 'PressStart2P', fontSize: 8, color: PixelColors.gold),
+                              ),
+                            );
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add, color: PixelColors.gold, size: 16),
+                          onPressed: () => _showBudgetDialog(context, ref, currentMonth),
+                          tooltip: 'Atur Budget',
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -258,6 +279,29 @@ class MoneyScreen extends ConsumerWidget {
         child: const Icon(Icons.add, color: PixelColors.background),
       ),
     );
+  }
+
+  void _showCloseMonthDialog(BuildContext context, WidgetRef ref, String currentMonth) async {
+    final repo = ref.read(moneyRepositoryProvider);
+    final xpRepo = ref.read(xpRepositoryProvider);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Tutup Bulan?'),
+        content: const Text('Bonus +100 XP akan diberikan jika total pengeluaran di bawah budget.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('BATAL')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('YA')),
+        ],
+      ),
+    );
+
+    if (confirmed == true && context.mounted) {
+      await repo.closeMonth(currentMonth, xpRepo: xpRepo);
+      // Rebuild to update button
+      ref.invalidate(moneyRepositoryProvider); // Force refresh
+    }
   }
 
   void _showBudgetDialog(BuildContext context, WidgetRef ref, String currentMonth) async {
@@ -515,14 +559,48 @@ class MoneyScreen extends ConsumerWidget {
                           occurredAt: date.value,
                         );
 
-                        // Award +5 XP WLT
-                        await xpRepo.award(
-                          stat: StatKey.wlt,
-                          amount: 5,
-                          sourceType: XpSourceType.finance,
-                          sourceId: txId,
-                          occurredAt: date.value,
-                        );
+                        // --- Wealth XP (PRD F8-AC8 & 7.6) ---
+                        // 1. Catat transaksi: +5 XP (1x/hari)
+                        final financeXpToday = await xpRepo.financeXpEarnedOn(date.value);
+                        if (financeXpToday == 0) {
+                          final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
+                          const rawXp = GameConfig.wealthXpPerTransaction;
+                          final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+
+                          if (cappedXp > 0) {
+                            await xpRepo.award(
+                              stat: StatKey.wlt,
+                              amount: cappedXp,
+                              sourceType: XpSourceType.finance,
+                              sourceId: txId,
+                              occurredAt: date.value,
+                            );
+                          }
+                        }
+
+                        // 2. Menabung: +XP proporsional (1x/hari)
+                        // Cek jika kategori adalah 'Tabungan / Investasi'
+                        final cat = categories.firstWhere((c) => c.id == (categoryId.value ?? categories.first.id));
+                        if (cat.name == 'Tabungan / Investasi' && kindCtrl.value == TransactionKind.expense) {
+                          final savingsXpToday = await xpRepo.financeSavingsXpEarnedOn(date.value);
+                          if (savingsXpToday == 0) {
+                            final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
+                            final rawXp = (amount / GameConfig.wealthXpSavingsDivisor).floor().clamp(0, GameConfig.wealthXpSavingsMax);
+                            
+                            if (rawXp > 0) {
+                              final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+                              if (cappedXp > 0) {
+                                await xpRepo.award(
+                                  stat: StatKey.wlt,
+                                  amount: cappedXp,
+                                  sourceType: XpSourceType.financeSavings,
+                                  sourceId: txId,
+                                  occurredAt: date.value,
+                                );
+                              }
+                            }
+                          }
+                        }
 
                         if (sheetContext.mounted) {
                           await ref.read(achievementNotifierProvider.notifier).evaluateAndUnlock(context: sheetContext);

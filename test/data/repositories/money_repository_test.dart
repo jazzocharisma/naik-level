@@ -3,6 +3,8 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naik_level/data/db/app_database.dart';
 import 'package:naik_level/data/repositories/money_repository.dart';
+import 'package:naik_level/data/repositories/xp_repository.dart';
+import 'package:naik_level/domain/clock.dart';
 import 'package:naik_level/domain/entities/money_category.dart';
 
 void main() {
@@ -201,6 +203,27 @@ void main() {
       final categories = await repo.getAllCategories();
       expect(categories, isNotEmpty);
       expect(categories.any((c) => c.name == 'Makan & Minum'), isTrue);
+    });
+  });
+
+  group('closeMonth', () {
+    test('tutup bulan berhasil dan memberi status closed', () async {
+      final isClosedBefore = await repo.isMonthClosed('2026-11');
+      expect(isClosedBefore, isFalse);
+
+      final catId = (await repo.getAllCategories()).first.id;
+      await repo.upsertBudget(categoryId: catId, month: '2026-11', limitAmount: 500000);
+
+      final xpRepo = XpRepository(db, clock: const SystemClock());
+      final closed = await repo.closeMonth('2026-11', xpRepo: xpRepo);
+      expect(closed, isTrue);
+
+      final isClosedAfter = await repo.isMonthClosed('2026-11');
+      expect(isClosedAfter, isTrue);
+
+      // Coba tutup lagi, harus return false karena sudah ditutup
+      final closedAgain = await repo.closeMonth('2026-11', xpRepo: xpRepo);
+      expect(closedAgain, isFalse);
     });
   });
 }

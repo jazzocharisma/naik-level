@@ -92,6 +92,30 @@ class XpRepository {
     );
   }
 
+  /// Finance XP (+5 catat transaksi) yang sudah dikreditkan pada [day].
+  /// Digunakan untuk aturan maks. 1x per hari (PRD F8-AC8).
+  Future<int> financeXpEarnedOn(DateTime day) {
+    final dayKey = localDateKey(day);
+    return _sum(
+      _db.selectOnly(_db.xpEvents)
+        ..where(_db.xpEvents.statKey.equals(StatKey.wlt.code))
+        ..where(_db.xpEvents.sourceType.equals(XpSourceType.finance.code))
+        ..where(_db.xpEvents.occurredOn.equals(dayKey)),
+    );
+  }
+
+  /// XP tabungan yang sudah dikreditkan pada [day].
+  /// Digunakan untuk aturan maks. 1x per hari (PRD 7.6).
+  Future<int> financeSavingsXpEarnedOn(DateTime day) {
+    final dayKey = localDateKey(day);
+    return _sum(
+      _db.selectOnly(_db.xpEvents)
+        ..where(_db.xpEvents.statKey.equals(StatKey.wlt.code))
+        ..where(_db.xpEvents.sourceType.equals(XpSourceType.financeSavings.code))
+        ..where(_db.xpEvents.occurredOn.equals(dayKey)),
+    );
+  }
+
   /// XP [day] yang **terkena daily cap** (PRD 7.4), yaitu semua sumber kecuali
   /// quest. Gunakan hasil ini sebagai `earnedToday` di
   /// `XpCalculator.applyDailyCap`.

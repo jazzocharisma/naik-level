@@ -6,6 +6,7 @@ enum XpSourceType {
   quest('quest'),
   achievement('achievement'),
   finance('finance'),
+  financeSavings('finance_savings'),
   streak('streak');
 
   const XpSourceType(this.code);

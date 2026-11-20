@@ -272,27 +272,30 @@ class MoneyScreen extends ConsumerWidget {
                               await ref.read(xpRepositoryProvider).removeBySource(XpSourceType.finance, tx.id);
                               await ref.read(xpRepositoryProvider).removeBySource(XpSourceType.financeSavings, tx.id);
                             },
-                            child: PixelPanel(
-                              child: Row(
-                                children: [
-                                  _TransactionKindIcon(tx.kind),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          '${CurrencyFormatter.format(tx.amount)} ${tx.note != null ? "- ${tx.note}" : ""}',
-                                          style: const TextStyle(
-                                            fontFamily: 'PixelifySans',
-                                            fontSize: 12,
-                                            color: PixelColors.textPrimary,
+                            child: GestureDetector(
+                              onTap: () => _showTransactionSheet(context, ref, editTransaction: tx),
+                              child: PixelPanel(
+                                child: Row(
+                                  children: [
+                                    _TransactionKindIcon(tx.kind),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${CurrencyFormatter.format(tx.amount)} ${tx.note != null ? "- ${tx.note}" : ""}',
+                                            style: const TextStyle(
+                                              fontFamily: 'PixelifySans',
+                                              fontSize: 12,
+                                              color: PixelColors.textPrimary,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -421,18 +424,20 @@ class MoneyScreen extends ConsumerWidget {
     );
   }
 
-  void _showTransactionSheet(BuildContext context, WidgetRef ref) async {
+  void _showTransactionSheet(BuildContext context, WidgetRef ref, {MoneyTransaction? editTransaction}) async {
     final repo = ref.read(moneyRepositoryProvider);
     final xpRepo = ref.read(xpRepositoryProvider);
     final clock = ref.read(clockProvider);
 
-    final kindCtrl = ValueNotifier<TransactionKind>(TransactionKind.expense);
-    final amountCtrl = TextEditingController();
-    final noteCtrl = TextEditingController();
-    final categoryId = ValueNotifier<int?>(null);
-    final walletId = ValueNotifier<int?>(null);
-    final toWalletId = ValueNotifier<int?>(null);
-    final date = ValueNotifier<DateTime>(clock.now());
+    final isEditing = editTransaction != null;
+
+    final kindCtrl = ValueNotifier<TransactionKind>(editTransaction?.kind ?? TransactionKind.expense);
+    final amountCtrl = TextEditingController(text: isEditing ? editTransaction.amount.toString() : '');
+    final noteCtrl = TextEditingController(text: isEditing ? (editTransaction.note ?? '') : '');
+    final categoryId = ValueNotifier<int?>(editTransaction?.categoryId);
+    final walletId = ValueNotifier<int?>(editTransaction?.walletId);
+    final toWalletId = ValueNotifier<int?>(editTransaction?.toWalletId);
+    final date = ValueNotifier<DateTime>(editTransaction?.occurredAt ?? clock.now());
 
     final categories = await repo.getAllCategories();
     final wallets = await repo.getAllWallets();
@@ -572,7 +577,7 @@ class MoneyScreen extends ConsumerWidget {
 
                     // Save Button
                     PixelButton(
-                      label: 'SIMPAN',
+                      label: isEditing ? 'UBAH' : 'SIMPAN',
                       icon: Icons.save,
                       onPressed: () async {
                         final amount = int.tryParse(amountCtrl.text) ?? 0;
@@ -583,54 +588,114 @@ class MoneyScreen extends ConsumerWidget {
                           return;
                         }
 
-                        final txId = await repo.createTransaction(
-                          kind: kindCtrl.value.name,
-                          amount: amount,
-                          categoryId: categoryId.value ?? categories.first.id,
-                          walletId: walletId.value!,
-                          toWalletId: kindCtrl.value == TransactionKind.transfer ? toWalletId.value : null,
-                          note: noteCtrl.text.isNotEmpty ? noteCtrl.text : null,
-                          occurredAt: date.value,
-                        );
+                        if (isEditing) {
+                          // Update transaksi dan sesuaikan XP
+                          await repo.updateTransaction(
+                            id: editTransaction.id,
+                            kind: kindCtrl.value.name,
+                            amount: amount,
+                            categoryId: categoryId.value ?? categories.first.id,
+                            walletId: walletId.value!,
+                            toWalletId: kindCtrl.value == TransactionKind.transfer ? toWalletId.value : null,
+                            note: noteCtrl.text.isNotEmpty ? noteCtrl.text : null,
+                            occurredAt: date.value,
+                          );
 
-                        // --- Wealth XP (PRD F8-AC8 & 7.6) ---
-                        // 1. Catat transaksi: +5 XP (1x/hari)
-                        final financeXpToday = await xpRepo.financeXpEarnedOn(date.value);
-                        if (financeXpToday == 0) {
-                          final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
-                          const rawXp = GameConfig.wealthXpPerTransaction;
-                          final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+                          // Hapus XP lama, hitung ulang
+                          await xpRepo.removeBySource(XpSourceType.finance, editTransaction.id);
+                          await xpRepo.removeBySource(XpSourceType.financeSavings, editTransaction.id);
 
-                          if (cappedXp > 0) {
-                            await xpRepo.award(
-                              stat: StatKey.wlt,
-                              amount: cappedXp,
-                              sourceType: XpSourceType.finance,
-                              sourceId: txId,
-                              occurredAt: date.value,
-                            );
-                          }
-                        }
+                          final txId = editTransaction.id;
 
-                        // 2. Menabung: +XP proporsional (1x/hari)
-                        // Cek jika kategori adalah 'Tabungan / Investasi'
-                        final cat = categories.firstWhere((c) => c.id == (categoryId.value ?? categories.first.id));
-                        if (cat.name == 'Tabungan / Investasi' && kindCtrl.value == TransactionKind.expense) {
-                          final savingsXpToday = await xpRepo.financeSavingsXpEarnedOn(date.value);
-                          if (savingsXpToday == 0) {
+                          // --- Wealth XP (PRD F8-AC8 & 7.6) ---
+                          final financeXpToday = await xpRepo.financeXpEarnedOn(date.value);
+                          if (financeXpToday == 0) {
                             final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
-                            final rawXp = (amount / GameConfig.wealthXpSavingsDivisor).floor().clamp(0, GameConfig.wealthXpSavingsMax);
-                            
-                            if (rawXp > 0) {
-                              final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
-                              if (cappedXp > 0) {
-                                await xpRepo.award(
-                                  stat: StatKey.wlt,
-                                  amount: cappedXp,
-                                  sourceType: XpSourceType.financeSavings,
-                                  sourceId: txId,
-                                  occurredAt: date.value,
-                                );
+                            const rawXp = GameConfig.wealthXpPerTransaction;
+                            final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+
+                            if (cappedXp > 0) {
+                              await xpRepo.award(
+                                stat: StatKey.wlt,
+                                amount: cappedXp,
+                                sourceType: XpSourceType.finance,
+                                sourceId: txId,
+                                occurredAt: date.value,
+                              );
+                            }
+                          }
+
+                          final cat = categories.firstWhere((c) => c.id == (categoryId.value ?? categories.first.id));
+                          if (cat.name == 'Tabungan / Investasi' && kindCtrl.value == TransactionKind.expense) {
+                            final savingsXpToday = await xpRepo.financeSavingsXpEarnedOn(date.value);
+                            if (savingsXpToday == 0) {
+                              final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
+                              final rawXp = (amount / GameConfig.wealthXpSavingsDivisor).floor().clamp(0, GameConfig.wealthXpSavingsMax);
+                              
+                              if (rawXp > 0) {
+                                final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+                                if (cappedXp > 0) {
+                                  await xpRepo.award(
+                                    stat: StatKey.wlt,
+                                    amount: cappedXp,
+                                    sourceType: XpSourceType.financeSavings,
+                                    sourceId: txId,
+                                    occurredAt: date.value,
+                                  );
+                                }
+                              }
+                            }
+                          }
+                        } else {
+                          final txId = await repo.createTransaction(
+                            kind: kindCtrl.value.name,
+                            amount: amount,
+                            categoryId: categoryId.value ?? categories.first.id,
+                            walletId: walletId.value!,
+                            toWalletId: kindCtrl.value == TransactionKind.transfer ? toWalletId.value : null,
+                            note: noteCtrl.text.isNotEmpty ? noteCtrl.text : null,
+                            occurredAt: date.value,
+                          );
+
+                          // --- Wealth XP (PRD F8-AC8 & 7.6) ---
+                          // 1. Catat transaksi: +5 XP (1x/hari)
+                          final financeXpToday = await xpRepo.financeXpEarnedOn(date.value);
+                          if (financeXpToday == 0) {
+                            final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
+                            const rawXp = GameConfig.wealthXpPerTransaction;
+                            final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+
+                            if (cappedXp > 0) {
+                              await xpRepo.award(
+                                stat: StatKey.wlt,
+                                amount: cappedXp,
+                                sourceType: XpSourceType.finance,
+                                sourceId: txId,
+                                occurredAt: date.value,
+                              );
+                            }
+                          }
+
+                          // 2. Menabung: +XP proporsional (1x/hari)
+                          // Cek jika kategori adalah 'Tabungan / Investasi'
+                          final cat = categories.firstWhere((c) => c.id == (categoryId.value ?? categories.first.id));
+                          if (cat.name == 'Tabungan / Investasi' && kindCtrl.value == TransactionKind.expense) {
+                            final savingsXpToday = await xpRepo.financeSavingsXpEarnedOn(date.value);
+                            if (savingsXpToday == 0) {
+                              final earnedToday = await xpRepo.capRelevantXpEarnedOn(StatKey.wlt, date.value);
+                              final rawXp = (amount / GameConfig.wealthXpSavingsDivisor).floor().clamp(0, GameConfig.wealthXpSavingsMax);
+                              
+                              if (rawXp > 0) {
+                                final cappedXp = const XpCalculator().applyDailyCap(rawXp: rawXp, earnedToday: earnedToday);
+                                if (cappedXp > 0) {
+                                  await xpRepo.award(
+                                    stat: StatKey.wlt,
+                                    amount: cappedXp,
+                                    sourceType: XpSourceType.financeSavings,
+                                    sourceId: txId,
+                                    occurredAt: date.value,
+                                  );
+                                }
                               }
                             }
                           }

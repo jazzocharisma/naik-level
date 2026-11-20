@@ -198,6 +198,42 @@ void main() {
     });
   });
 
+  group('updateTransaction', () {
+    test('mengubah data transaksi dan saldo dompet ikut berubah', () async {
+      final wallets = await repo.getAllWallets();
+      final walletId = wallets.first.id;
+      final categories = await repo.getAllCategories();
+      final catId = categories.first.id;
+
+      final txId = await repo.createTransaction(
+        kind: 'expense',
+        amount: 50000,
+        categoryId: catId,
+        walletId: walletId,
+        occurredAt: DateTime(2026, 11, 1),
+      );
+
+      var updatedWallets = await repo.getAllWallets();
+      expect(updatedWallets.first.currentBalance, -50000);
+
+      await repo.updateTransaction(
+        id: txId,
+        kind: 'expense',
+        amount: 20000,
+        categoryId: catId,
+        walletId: walletId,
+        note: 'Update note',
+        occurredAt: DateTime(2026, 11, 1),
+      );
+
+      updatedWallets = await repo.getAllWallets();
+      expect(updatedWallets.first.currentBalance, -20000);
+
+      final spending = await repo.getSpendingByCategory('2026-11');
+      expect(spending[catId], 20000);
+    });
+  });
+
   group('getAllCategories', () {
     test('mengembalikan kategori yang sudah di-seed', () async {
       final categories = await repo.getAllCategories();

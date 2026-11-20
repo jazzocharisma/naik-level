@@ -231,20 +231,14 @@ class MoneyRepository {
     final year = int.parse(month.split('-')[0]);
     final monthNum = int.parse(month.split('-')[1]);
 
-    final catId = _db.transactions.categoryId;
-    final sum = _db.transactions.amount.sum();
-
-    final query = _db.selectOnly(_db.transactions)
-      ..addColumns([catId, sum])
-      ..where(_db.transactions.kind.equals('expense'))
-      ..where(_db.transactions.occurredAt.year.equals(year) &
-          _db.transactions.occurredAt.month.equals(monthNum))
-      ..groupBy([catId]);
-
-    final rows = await query.get();
-    return {
-      for (final row in rows) row.read(catId)!: row.read(sum) ?? 0,
-    };
+    final transactions = await _db.select(_db.transactions).get();
+    final Map<int, int> spending = {};
+    for (final tx in transactions) {
+      if (tx.kind != 'expense') continue;
+      if (tx.occurredAt.year != year || tx.occurredAt.month != monthNum) continue;
+      spending[tx.categoryId] = (spending[tx.categoryId] ?? 0) + tx.amount;
+    }
+    return spending;
   }
 
   /// Cek apakah bulan ini sudah ditutup (PRD 7.6).
@@ -254,6 +248,30 @@ class MoneyRepository {
         .getSingleOrNull();
     return row?.value == 'true';
   }
+
+  Future<void> updateTransaction({
+    required int id,
+    required String kind,
+    required int amount,
+    required int categoryId,
+    required int walletId,
+    int? toWalletId,
+    String? note,
+    required DateTime occurredAt,
+  }) async {
+    await (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(
+      TransactionsCompanion(
+        kind: Value(kind),
+        amount: Value(amount),
+        categoryId: Value(categoryId),
+        walletId: Value(walletId),
+        toWalletId: Value(toWalletId),
+        note: Value(note),
+        occurredAt: Value(occurredAt),
+      ),
+    );
+  }
+
 
   /// Tutup bulan dan berikan bonus +100 XP WLT jika di bawah budget total (PRD F8-AC8).
   Future<bool> closeMonth(String month, {required XpRepository xpRepo}) async {

@@ -499,11 +499,11 @@ docs/                        # arsitektur, ADR, screenshot
 - [ ] Rilis v0.3.0
 
 ### Minggu 6 — Recap, Class, Insight
-- [ ] Rekap mingguan/bulanan/all-time (F10)
-- [ ] Heatmap, grafik pertumbuhan, timeline
-- [ ] `class_resolver` (F11) dan `insight_engine` 12 aturan + test (F12)
-- [ ] Recap Card yang bisa dibagikan
-- [ ] Rilis v0.4.0
+- [x] Rekap mingguan/bulanan/all-time (F10)
+- [x] Heatmap, grafik pertumbuhan, timeline
+- [x] `class_resolver` (F11) dan `insight_engine` 12 aturan + test (F12)
+- [x] Recap Card yang bisa dibagikan
+- [x] Rilis v0.4.0
 
 ### Minggu 7 — Polish & Sistem
 - [ ] Notifikasi (F13), pengaturan (F15), tema terang

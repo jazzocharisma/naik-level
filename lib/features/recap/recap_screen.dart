@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/theme/stat_visuals.dart';
@@ -7,6 +8,8 @@ import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/domain/entities/recap_period.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
+import 'package:naik_level/features/insights/insight_providers.dart';
+import 'package:naik_level/features/insights/widgets/insight_card.dart';
 import 'package:naik_level/features/recap/recap_providers.dart';
 
 /// Layar rekap perjalanan (PRD F10).
@@ -22,6 +25,16 @@ class RecapScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Rekap Perjalanan'),
         centerTitle: true,
+        actions: [
+          recapAsync.maybeWhen(
+            data: (recap) => IconButton(
+              icon: const Icon(Icons.share),
+              tooltip: 'Bagikan Recap Card',
+              onPressed: () => _showRecapCardDialog(context, recap),
+            ),
+            orElse: () => const SizedBox.shrink(),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -112,13 +125,15 @@ class _PeriodTab extends StatelessWidget {
   }
 }
 
-class _RecapContent extends StatelessWidget {
+class _RecapContent extends ConsumerWidget {
   const _RecapContent({required this.recap});
 
   final RecapPeriod recap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final insightsAsync = ref.watch(activeInsightsProvider);
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -133,7 +148,29 @@ class _RecapContent extends StatelessWidget {
               color: PixelColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
+
+          // Insight Otomatis (F12)
+          insightsAsync.when(
+            data: (insights) {
+              if (insights.isEmpty) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  children: insights
+                      .take(3)
+                      .map((i) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: InsightCard(insight: i),
+                          ))
+                      .toList(),
+                ),
+              );
+            },
+            loading: () => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
+          ),
+          const SizedBox(height: 4),
 
           // Total XP Earned
           PixelPanel(
@@ -671,6 +708,174 @@ class _FinancialRow extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+void _showRecapCardDialog(BuildContext context, RecapPeriod recap) {
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      child: _RecapCardModal(recap: recap),
+    ),
+  );
+}
+
+/// Modal pratinjau Recap Card bergaya pixel untuk dibagikan (PRD F10-AC5).
+class _RecapCardModal extends StatelessWidget {
+  const _RecapCardModal({required this.recap});
+
+  final RecapPeriod recap;
+
+  String _generateShareText() {
+    final topStatStr = recap.topStatKey != null
+        ? '${recap.topStatKey!.label} (+${recap.statProgressionMap[recap.topStatKey!] ?? 0} XP)'
+        : '-';
+    return '''⚔️ Naik Level — ${recap.periodLabel}
+✨ Total XP: +${recap.totalXpEarned} XP
+🔥 Aktivitas: ${recap.activitiesLogged} log
+🎯 Quest Selesai: ${recap.questsCompleted}
+🏆 Stat Utama: $topStatStr
+💰 Saldo Bersih: ${CurrencyFormatter.format(recap.netBalance)}
+
+#NaikLevel #RealLifeRPG''';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PixelPanel(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'RECAP CARD',
+                style: TextStyle(
+                  fontFamily: 'PressStart2P',
+                  fontSize: 14,
+                  color: PixelColors.gold,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, color: PixelColors.textMuted),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: PixelColors.surface,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: PixelColors.gold, width: 2),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Text(
+                    recap.periodLabel.toUpperCase(),
+                    style: const TextStyle(
+                      fontFamily: 'PressStart2P',
+                      fontSize: 10,
+                      color: PixelColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Total XP', style: TextStyle(color: PixelColors.textMuted)),
+                    Text(
+                      '+${recap.totalXpEarned} XP',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: PixelColors.gold,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Aktivitas', style: TextStyle(color: PixelColors.textMuted)),
+                    Text(
+                      '${recap.activitiesLogged}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Quest Tuntas', style: TextStyle(color: PixelColors.textMuted)),
+                    Text(
+                      '${recap.questsCompleted}',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                if (recap.topStatKey != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Top Stat', style: TextStyle(color: PixelColors.textMuted)),
+                      Text(
+                        recap.topStatKey!.code,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: colorForStat(recap.topStatKey!),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Tabungan/Net', style: TextStyle(color: PixelColors.textMuted)),
+                    Text(
+                      CurrencyFormatter.format(recap.netBalance),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: recap.netBalance >= 0 ? PixelColors.green : PixelColors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: PixelColors.gold,
+              foregroundColor: PixelColors.border,
+            ),
+            icon: const Icon(Icons.copy),
+            label: const Text('SALIN TEKS RECAP'),
+            onPressed: () async {
+              await Clipboard.setData(ClipboardData(text: _generateShareText()));
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Teks Recap disalin ke clipboard!')),
+                );
+                Navigator.of(context).pop();
+              }
+            },
+          ),
+        ],
+      ),
     );
   }
 }

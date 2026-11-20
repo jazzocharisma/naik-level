@@ -163,7 +163,6 @@ void main() {
 
     test('heatmap daily activity counts dihitung dengan benar', () async {
       final monday = DateTime(2026, 11, 17);
-      final tuesday = DateTime(2026, 11, 18);
       final wednesday = DateTime(2026, 11, 19);
 
       final catId = (await db.select(db.activityCategories).get()).first.id;
@@ -199,6 +198,9 @@ void main() {
         () async {
       final now = testDate;
 
+      // Seed stats table for foreign key
+      await db.into(db.stats).insert(StatsCompanion.insert(statKey: 'str'));
+
       // Tambah achievement unlock
       await db.into(db.achievementUnlocks).insert(
         AchievementUnlocksCompanion.insert(
@@ -208,13 +210,12 @@ void main() {
       );
 
       // Tambah main quest selesai
-      final catId = (await db.select(db.moneyCategories).get()).first.id;
       await db.into(db.quests).insert(QuestsCompanion.insert(
         title: 'Capai Level 10',
         questType: 'main',
         statKey: 'str',
         rewardXp: 500,
-        doneOn: const Value(now),
+        doneOn: Value(now),
       ));
 
       final recap = await repo.getRecap(PeriodType.allTime);

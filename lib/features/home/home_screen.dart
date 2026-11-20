@@ -6,14 +6,18 @@ import 'package:naik_level/core/theme/stat_visuals.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/data/repositories/character_repository_provider.dart';
+import 'package:naik_level/domain/character_status.dart';
 import 'package:naik_level/features/activity/widgets/activity_log_sheet.dart';
 import 'package:naik_level/features/activity/widgets/level_up_dialog.dart';
 import 'package:naik_level/features/activity/widgets/xp_gain_overlay.dart';
 import 'package:naik_level/features/home/home_providers.dart';
+import 'package:naik_level/features/home/widgets/class_change_dialog.dart';
 import 'package:naik_level/features/home/widgets/hero_card.dart';
 import 'package:naik_level/features/home/widgets/stat_list_card.dart';
 import 'package:naik_level/features/home/widgets/stats_radar_card.dart';
 import 'package:naik_level/features/home/widgets/streak_quest_row.dart';
+import 'package:naik_level/features/insights/insight_providers.dart';
+import 'package:naik_level/features/insights/widgets/insight_card.dart';
 
 /// Status screen (PRD F2).
 class HomeScreen extends ConsumerWidget {
@@ -61,6 +65,21 @@ class HomeScreen extends ConsumerWidget {
     final character = ref.watch(characterProvider);
     final status = ref.watch(characterStatusProvider);
 
+    // F11: Popup on class change
+    ref.listen<AsyncValue<CharacterStatus>>(
+      characterStatusProvider,
+      (previous, next) {
+        if (!context.mounted) return;
+        final prevClass = previous?.value?.rpgClass;
+        final nextClass = next.value?.rpgClass;
+        if (prevClass != null &&
+            nextClass != null &&
+            prevClass.id != nextClass.id) {
+          showClassChangeDialog(context, from: prevClass, to: nextClass);
+        }
+      },
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Status'),
@@ -95,6 +114,28 @@ class HomeScreen extends ConsumerWidget {
               ] else ...[
                 const PixelPanel(child: Text('Memuat atribut...')),
               ],
+              const SizedBox(height: 16),
+              Consumer(
+                builder: (context, ref, _) {
+                  final insightsAsync = ref.watch(activeInsightsProvider);
+                  return insightsAsync.when(
+                    data: (insights) {
+                      if (insights.isEmpty) return const SizedBox.shrink();
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ...insights.take(2).map((insight) => Padding(
+                                padding: const EdgeInsets.only(bottom: 8),
+                                child: InsightCard(insight: insight),
+                              )),
+                        ],
+                      );
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, _) => const SizedBox.shrink(),
+                  );
+                },
+              ),
               const SizedBox(height: 16),
               PixelButton(
                 label: 'CATAT AKTIVITAS',

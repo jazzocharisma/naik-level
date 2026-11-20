@@ -27,6 +27,26 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 
 ---
 
+## [0.4.0] - 2026-11-20 — Recap, Class, Insight
+
+### Added
+- **Recap mingguan/bulanan/all-time (F10):** agregasi XP, aktivitas, quest, achievement, dan transaksi finansial per periode. `RecapRepository` dengan heatmap aktivitas 12 minggu (GitHub-style), timeline milestone (achievement + main quest selesai).
+- **Class Resolver (F11):** sistem kelas otomatis berdasarkan stat dominan (Warrior/Scholar/Paladin/Bard/Monk/Merchant/Adventurer), dengan perubahan class memicu pop-up notifikasi.
+- **Insight Engine (F12):** 12 aturan insight berbasis data (stat growth, neglected stat, budget warning, peak productivity day, streak milestone, savings ratio, daily quests cleared, high difficulty, recent achievement, well-rounded hero), dengan dedup 3 hari sehingga insight tidak terulang. `InsightRepository` mengelola data yang sudah ditampilkan.
+- Insight aktif ditampilkan di Home screen (max 2 insight) dan Recap dengan ikon kategori.
+- Recap Card sharing (F10-AC5): modal dengan tombol "SALIN TEKS RECAP" yang menghasilkan teks shareable format Instagram/Twitter.
+- Tabel `InsightsShown` untuk tracking insight yang sudah ditampilkan (schema v7).
+- Provider `activeInsightsProvider` untuk mengakses insight dengan automatic dedup.
+
+### Changed
+- `RecapPeriod` entity diperluas dengan field `dailyActivityCounts` (peta tanggal→jumlah aktivitas) dan `milestones` (List<TimelineMilestone>).
+- Home screen terintegrasi dengan insight widget via Consumer pattern, memanfaatkan `activeInsightsProvider`.
+
+### Fixed
+- Bug di `InsightRepository._sumTransactionsInMonth` dengan type hint `fold<int>` untuk menghindari type mismatch.
+
+---
+
 ## [Unreleased]
 
 ### Added

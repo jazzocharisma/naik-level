@@ -58,6 +58,9 @@ flutter test --coverage
 - [x] Minggu 2 — Karakter, Stats, XP
 - [x] Minggu 3 — Activity Log → MVP v0.1.0
 - [x] Minggu 4 — Streak, Quest, Achievement ✅
+- [x] Minggu 5 — Money Tracker (v0.3.0) ✅
+- [x] Minggu 6 — Recap, Class, Insight (v0.4.0) ✅
+- [ ] Minggu 7 — Polish & Sistem
 - [ ] Rilis 1 (v1.0.0) — Minggu 8
 - [ ] Rilis 2 — Backend, AI Coach, cloud sync, Health Connect, widget
 

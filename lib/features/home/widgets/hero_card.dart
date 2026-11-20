@@ -49,7 +49,7 @@ class HeroCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${status.title}  •  LV ${status.globalLevel}',
+                      '${status.title}  •  ${status.rpgClass?.titleIndonesian ?? '-'}  •  LV ${status.globalLevel}',
                       style: const TextStyle(
                         fontFamily: PixelFonts.heading,
                         fontSize: 10,

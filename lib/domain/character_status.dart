@@ -1,3 +1,5 @@
+import 'package:naik_level/domain/class_resolver.dart';
+import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/stat_progress.dart';
 import 'package:naik_level/domain/level_calculator.dart';
 
@@ -11,6 +13,7 @@ class CharacterStatus {
     required this.globalXp,
     required this.globalProgress,
     required this.title,
+    this.rpgClass,
   });
 
   factory CharacterStatus.fromStats(List<StatProgress> stats) {
@@ -18,11 +21,16 @@ class CharacterStatus {
     const globalCalculator = LevelCalculator.global();
     final progress = globalCalculator.progress(globalXp);
 
+    final statXpMap = <StatKey, int>{
+      for (final stat in stats) stat.statKey: stat.totalXp,
+    };
+
     return CharacterStatus(
       stats: List.unmodifiable(stats),
       globalXp: globalXp,
       globalProgress: progress,
       title: LevelCalculator.titleForGlobalLevel(progress.level),
+      rpgClass: ClassResolver.resolve(statXpMap),
     );
   }
 
@@ -30,6 +38,7 @@ class CharacterStatus {
   final int globalXp;
   final LevelProgress globalProgress;
   final String title;
+  final RpgClass? rpgClass;
 
   int get globalLevel => globalProgress.level;
   double get globalFraction => globalProgress.fraction;

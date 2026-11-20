@@ -2148,6 +2148,395 @@ class SettingsCompanion extends UpdateCompanion<Setting> {
   }
 }
 
+class $StreakStateTable extends StreakState
+    with TableInfo<$StreakStateTable, StreakStateData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StreakStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _currentDaysMeta = const VerificationMeta(
+    'currentDays',
+  );
+  @override
+  late final GeneratedColumn<int> currentDays = GeneratedColumn<int>(
+    'current_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastRecordedDateMeta = const VerificationMeta(
+    'lastRecordedDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastRecordedDate =
+      GeneratedColumn<DateTime>(
+        'last_recorded_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _unusedFreezesMeta = const VerificationMeta(
+    'unusedFreezes',
+  );
+  @override
+  late final GeneratedColumn<int> unusedFreezes = GeneratedColumn<int>(
+    'unused_freezes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastFreezeWeekMeta = const VerificationMeta(
+    'lastFreezeWeek',
+  );
+  @override
+  late final GeneratedColumn<int> lastFreezeWeek = GeneratedColumn<int>(
+    'last_freeze_week',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    currentDays,
+    lastRecordedDate,
+    unusedFreezes,
+    lastFreezeWeek,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'streak_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StreakStateData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('current_days')) {
+      context.handle(
+        _currentDaysMeta,
+        currentDays.isAcceptableOrUnknown(
+          data['current_days']!,
+          _currentDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_recorded_date')) {
+      context.handle(
+        _lastRecordedDateMeta,
+        lastRecordedDate.isAcceptableOrUnknown(
+          data['last_recorded_date']!,
+          _lastRecordedDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unused_freezes')) {
+      context.handle(
+        _unusedFreezesMeta,
+        unusedFreezes.isAcceptableOrUnknown(
+          data['unused_freezes']!,
+          _unusedFreezesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_freeze_week')) {
+      context.handle(
+        _lastFreezeWeekMeta,
+        lastFreezeWeek.isAcceptableOrUnknown(
+          data['last_freeze_week']!,
+          _lastFreezeWeekMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  StreakStateData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StreakStateData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      currentDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_days'],
+      )!,
+      lastRecordedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_recorded_date'],
+      ),
+      unusedFreezes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unused_freezes'],
+      )!,
+      lastFreezeWeek: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_freeze_week'],
+      )!,
+    );
+  }
+
+  @override
+  $StreakStateTable createAlias(String alias) {
+    return $StreakStateTable(attachedDatabase, alias);
+  }
+}
+
+class StreakStateData extends DataClass implements Insertable<StreakStateData> {
+  final int id;
+  final int currentDays;
+
+  /// Tanggal aktivitas terakhir (UTC).
+  final DateTime? lastRecordedDate;
+  final int unusedFreezes;
+  final int lastFreezeWeek;
+  const StreakStateData({
+    required this.id,
+    required this.currentDays,
+    this.lastRecordedDate,
+    required this.unusedFreezes,
+    required this.lastFreezeWeek,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['current_days'] = Variable<int>(currentDays);
+    if (!nullToAbsent || lastRecordedDate != null) {
+      map['last_recorded_date'] = Variable<DateTime>(lastRecordedDate);
+    }
+    map['unused_freezes'] = Variable<int>(unusedFreezes);
+    map['last_freeze_week'] = Variable<int>(lastFreezeWeek);
+    return map;
+  }
+
+  StreakStateCompanion toCompanion(bool nullToAbsent) {
+    return StreakStateCompanion(
+      id: Value(id),
+      currentDays: Value(currentDays),
+      lastRecordedDate: lastRecordedDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastRecordedDate),
+      unusedFreezes: Value(unusedFreezes),
+      lastFreezeWeek: Value(lastFreezeWeek),
+    );
+  }
+
+  factory StreakStateData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StreakStateData(
+      id: serializer.fromJson<int>(json['id']),
+      currentDays: serializer.fromJson<int>(json['currentDays']),
+      lastRecordedDate: serializer.fromJson<DateTime?>(
+        json['lastRecordedDate'],
+      ),
+      unusedFreezes: serializer.fromJson<int>(json['unusedFreezes']),
+      lastFreezeWeek: serializer.fromJson<int>(json['lastFreezeWeek']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'currentDays': serializer.toJson<int>(currentDays),
+      'lastRecordedDate': serializer.toJson<DateTime?>(lastRecordedDate),
+      'unusedFreezes': serializer.toJson<int>(unusedFreezes),
+      'lastFreezeWeek': serializer.toJson<int>(lastFreezeWeek),
+    };
+  }
+
+  StreakStateData copyWith({
+    int? id,
+    int? currentDays,
+    Value<DateTime?> lastRecordedDate = const Value.absent(),
+    int? unusedFreezes,
+    int? lastFreezeWeek,
+  }) => StreakStateData(
+    id: id ?? this.id,
+    currentDays: currentDays ?? this.currentDays,
+    lastRecordedDate: lastRecordedDate.present
+        ? lastRecordedDate.value
+        : this.lastRecordedDate,
+    unusedFreezes: unusedFreezes ?? this.unusedFreezes,
+    lastFreezeWeek: lastFreezeWeek ?? this.lastFreezeWeek,
+  );
+  StreakStateData copyWithCompanion(StreakStateCompanion data) {
+    return StreakStateData(
+      id: data.id.present ? data.id.value : this.id,
+      currentDays: data.currentDays.present
+          ? data.currentDays.value
+          : this.currentDays,
+      lastRecordedDate: data.lastRecordedDate.present
+          ? data.lastRecordedDate.value
+          : this.lastRecordedDate,
+      unusedFreezes: data.unusedFreezes.present
+          ? data.unusedFreezes.value
+          : this.unusedFreezes,
+      lastFreezeWeek: data.lastFreezeWeek.present
+          ? data.lastFreezeWeek.value
+          : this.lastFreezeWeek,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakStateData(')
+          ..write('id: $id, ')
+          ..write('currentDays: $currentDays, ')
+          ..write('lastRecordedDate: $lastRecordedDate, ')
+          ..write('unusedFreezes: $unusedFreezes, ')
+          ..write('lastFreezeWeek: $lastFreezeWeek')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    currentDays,
+    lastRecordedDate,
+    unusedFreezes,
+    lastFreezeWeek,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StreakStateData &&
+          other.id == this.id &&
+          other.currentDays == this.currentDays &&
+          other.lastRecordedDate == this.lastRecordedDate &&
+          other.unusedFreezes == this.unusedFreezes &&
+          other.lastFreezeWeek == this.lastFreezeWeek);
+}
+
+class StreakStateCompanion extends UpdateCompanion<StreakStateData> {
+  final Value<int> id;
+  final Value<int> currentDays;
+  final Value<DateTime?> lastRecordedDate;
+  final Value<int> unusedFreezes;
+  final Value<int> lastFreezeWeek;
+  final Value<int> rowid;
+  const StreakStateCompanion({
+    this.id = const Value.absent(),
+    this.currentDays = const Value.absent(),
+    this.lastRecordedDate = const Value.absent(),
+    this.unusedFreezes = const Value.absent(),
+    this.lastFreezeWeek = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StreakStateCompanion.insert({
+    this.id = const Value.absent(),
+    this.currentDays = const Value.absent(),
+    this.lastRecordedDate = const Value.absent(),
+    this.unusedFreezes = const Value.absent(),
+    this.lastFreezeWeek = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  static Insertable<StreakStateData> custom({
+    Expression<int>? id,
+    Expression<int>? currentDays,
+    Expression<DateTime>? lastRecordedDate,
+    Expression<int>? unusedFreezes,
+    Expression<int>? lastFreezeWeek,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (currentDays != null) 'current_days': currentDays,
+      if (lastRecordedDate != null) 'last_recorded_date': lastRecordedDate,
+      if (unusedFreezes != null) 'unused_freezes': unusedFreezes,
+      if (lastFreezeWeek != null) 'last_freeze_week': lastFreezeWeek,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StreakStateCompanion copyWith({
+    Value<int>? id,
+    Value<int>? currentDays,
+    Value<DateTime?>? lastRecordedDate,
+    Value<int>? unusedFreezes,
+    Value<int>? lastFreezeWeek,
+    Value<int>? rowid,
+  }) {
+    return StreakStateCompanion(
+      id: id ?? this.id,
+      currentDays: currentDays ?? this.currentDays,
+      lastRecordedDate: lastRecordedDate ?? this.lastRecordedDate,
+      unusedFreezes: unusedFreezes ?? this.unusedFreezes,
+      lastFreezeWeek: lastFreezeWeek ?? this.lastFreezeWeek,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (currentDays.present) {
+      map['current_days'] = Variable<int>(currentDays.value);
+    }
+    if (lastRecordedDate.present) {
+      map['last_recorded_date'] = Variable<DateTime>(lastRecordedDate.value);
+    }
+    if (unusedFreezes.present) {
+      map['unused_freezes'] = Variable<int>(unusedFreezes.value);
+    }
+    if (lastFreezeWeek.present) {
+      map['last_freeze_week'] = Variable<int>(lastFreezeWeek.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StreakStateCompanion(')
+          ..write('id: $id, ')
+          ..write('currentDays: $currentDays, ')
+          ..write('lastRecordedDate: $lastRecordedDate, ')
+          ..write('unusedFreezes: $unusedFreezes, ')
+          ..write('lastFreezeWeek: $lastFreezeWeek, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2160,6 +2549,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $ActivityCategoriesTable(this);
   late final $ActivityLogsTable activityLogs = $ActivityLogsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $StreakStateTable streakState = $StreakStateTable(this);
   late final Index xpEventsStatDay = Index(
     'xp_events_stat_day',
     'CREATE INDEX xp_events_stat_day ON xp_events (stat_key, occurred_on)',
@@ -2175,6 +2565,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activityCategories,
     activityLogs,
     settings,
+    streakState,
     xpEventsStatDay,
   ];
 }
@@ -4020,6 +4411,223 @@ typedef $$SettingsTableProcessedTableManager =
       Setting,
       PrefetchHooks Function()
     >;
+typedef $$StreakStateTableCreateCompanionBuilder =
+    StreakStateCompanion Function({
+      Value<int> id,
+      Value<int> currentDays,
+      Value<DateTime?> lastRecordedDate,
+      Value<int> unusedFreezes,
+      Value<int> lastFreezeWeek,
+      Value<int> rowid,
+    });
+typedef $$StreakStateTableUpdateCompanionBuilder =
+    StreakStateCompanion Function({
+      Value<int> id,
+      Value<int> currentDays,
+      Value<DateTime?> lastRecordedDate,
+      Value<int> unusedFreezes,
+      Value<int> lastFreezeWeek,
+      Value<int> rowid,
+    });
+
+class $$StreakStateTableFilterComposer
+    extends Composer<_$AppDatabase, $StreakStateTable> {
+  $$StreakStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentDays => $composableBuilder(
+    column: $table.currentDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastRecordedDate => $composableBuilder(
+    column: $table.lastRecordedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unusedFreezes => $composableBuilder(
+    column: $table.unusedFreezes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastFreezeWeek => $composableBuilder(
+    column: $table.lastFreezeWeek,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StreakStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $StreakStateTable> {
+  $$StreakStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentDays => $composableBuilder(
+    column: $table.currentDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastRecordedDate => $composableBuilder(
+    column: $table.lastRecordedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unusedFreezes => $composableBuilder(
+    column: $table.unusedFreezes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastFreezeWeek => $composableBuilder(
+    column: $table.lastFreezeWeek,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StreakStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StreakStateTable> {
+  $$StreakStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get currentDays => $composableBuilder(
+    column: $table.currentDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastRecordedDate => $composableBuilder(
+    column: $table.lastRecordedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unusedFreezes => $composableBuilder(
+    column: $table.unusedFreezes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastFreezeWeek => $composableBuilder(
+    column: $table.lastFreezeWeek,
+    builder: (column) => column,
+  );
+}
+
+class $$StreakStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StreakStateTable,
+          StreakStateData,
+          $$StreakStateTableFilterComposer,
+          $$StreakStateTableOrderingComposer,
+          $$StreakStateTableAnnotationComposer,
+          $$StreakStateTableCreateCompanionBuilder,
+          $$StreakStateTableUpdateCompanionBuilder,
+          (
+            StreakStateData,
+            BaseReferences<_$AppDatabase, $StreakStateTable, StreakStateData>,
+          ),
+          StreakStateData,
+          PrefetchHooks Function()
+        > {
+  $$StreakStateTableTableManager(_$AppDatabase db, $StreakStateTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StreakStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StreakStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StreakStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> currentDays = const Value.absent(),
+                Value<DateTime?> lastRecordedDate = const Value.absent(),
+                Value<int> unusedFreezes = const Value.absent(),
+                Value<int> lastFreezeWeek = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StreakStateCompanion(
+                id: id,
+                currentDays: currentDays,
+                lastRecordedDate: lastRecordedDate,
+                unusedFreezes: unusedFreezes,
+                lastFreezeWeek: lastFreezeWeek,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> currentDays = const Value.absent(),
+                Value<DateTime?> lastRecordedDate = const Value.absent(),
+                Value<int> unusedFreezes = const Value.absent(),
+                Value<int> lastFreezeWeek = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StreakStateCompanion.insert(
+                id: id,
+                currentDays: currentDays,
+                lastRecordedDate: lastRecordedDate,
+                unusedFreezes: unusedFreezes,
+                lastFreezeWeek: lastFreezeWeek,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$StreakStateTable, StreakStateData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $StreakStateTable,
+                    StreakStateData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StreakStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StreakStateTable,
+      StreakStateData,
+      $$StreakStateTableFilterComposer,
+      $$StreakStateTableOrderingComposer,
+      $$StreakStateTableAnnotationComposer,
+      $$StreakStateTableCreateCompanionBuilder,
+      $$StreakStateTableUpdateCompanionBuilder,
+      (
+        StreakStateData,
+        BaseReferences<_$AppDatabase, $StreakStateTable, StreakStateData>,
+      ),
+      StreakStateData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4036,4 +4644,6 @@ class $AppDatabaseManager {
       $$ActivityLogsTableTableManager(_db, _db.activityLogs);
   $$SettingsTableTableManager get settings =>
       $$SettingsTableTableManager(_db, _db.settings);
+  $$StreakStateTableTableManager get streakState =>
+      $$StreakStateTableTableManager(_db, _db.streakState);
 }

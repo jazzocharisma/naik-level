@@ -14,6 +14,7 @@ part 'app_database.g.dart';
     ActivityCategories,
     ActivityLogs,
     Settings,
+    StreakState,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -26,8 +27,9 @@ class AppDatabase extends _$AppDatabase {
   /// Naikkan angka ini setiap skema berubah, lalu tulis migrasinya.
   /// v1: karakter, stats, ledger XP, settings.
   /// v2: kategori & log aktivitas (F4).
+  /// v3: streak state (F9).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,12 +43,18 @@ class AppDatabase extends _$AppDatabase {
         ]);
       });
       await _seedActivityCategories();
+      // Streak awal kosong.
+      await into(streakState).insert(StreakStateCompanion.insert());
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
         await m.createTable(activityCategories);
         await m.createTable(activityLogs);
         await _seedActivityCategories();
+      }
+      if (from < 3) {
+        await m.createTable(streakState);
+        await into(streakState).insert(StreakStateCompanion.insert());
       }
     },
     beforeOpen: (details) async {

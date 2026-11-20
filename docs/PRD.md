@@ -483,7 +483,7 @@ docs/                        # arsitektur, ADR, screenshot
 > `docs/RELEASE.md`; jalankan saat semuanya dikumpulkan.
 
 ### Minggu 4 — Quest, Achievement, Streak
-- [ ] Streak + freeze + `Clock` injectable + test (F9)
+- [x] Streak + freeze + `Clock` injectable + test (F9) — domain + provider + persistsi
 - [ ] Quest daily/weekly/main + template (F6)
 - [ ] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
 - [ ] Rilis v0.2.0

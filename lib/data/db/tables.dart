@@ -1,5 +1,7 @@
 import 'package:drift/drift.dart';
 
+/// Tabel `streak_states` (PRD F9): **single-row** (hanya id = 0).
+
 /// Tabel `characters` (PRD bagian 8). Nama kelas dibuat unik agar tidak
 /// bentrok dengan `Characters` milik package characters di Flutter.
 @DataClassName('PlayerCharacter')
@@ -82,4 +84,15 @@ class Settings extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Streak pemain (PRD F9): state utama berimbang. Hanya satu baris (id = 0).
+class StreakState extends Table {
+  IntColumn get id => integer().withDefault(const Constant(0))();
+  IntColumn get currentDays => integer().withDefault(const Constant(0))();
+
+  /// Tanggal aktivitas terakhir (UTC).
+  DateTimeColumn get lastRecordedDate => dateTime().nullable()();
+  IntColumn get unusedFreezes => integer().withDefault(const Constant(0))();
+  IntColumn get lastFreezeWeek => integer().withDefault(const Constant(0))();
 }

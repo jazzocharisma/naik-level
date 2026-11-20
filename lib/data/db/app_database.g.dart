@@ -2537,6 +2537,867 @@ class StreakStateCompanion extends UpdateCompanion<StreakStateData> {
   }
 }
 
+class $QuestsTable extends Quests with TableInfo<$QuestsTable, QuestRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questTypeMeta = const VerificationMeta(
+    'questType',
+  );
+  @override
+  late final GeneratedColumn<String> questType = GeneratedColumn<String>(
+    'quest_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statKeyMeta = const VerificationMeta(
+    'statKey',
+  );
+  @override
+  late final GeneratedColumn<String> statKey = GeneratedColumn<String>(
+    'stat_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stats (stat_key)',
+    ),
+  );
+  static const VerificationMeta _rewardXpMeta = const VerificationMeta(
+    'rewardXp',
+  );
+  @override
+  late final GeneratedColumn<int> rewardXp = GeneratedColumn<int>(
+    'reward_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deadlineMeta = const VerificationMeta(
+    'deadline',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deadline = GeneratedColumn<DateTime>(
+    'deadline',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _doneOnMeta = const VerificationMeta('doneOn');
+  @override
+  late final GeneratedColumn<DateTime> doneOn = GeneratedColumn<DateTime>(
+    'done_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _templateIdMeta = const VerificationMeta(
+    'templateId',
+  );
+  @override
+  late final GeneratedColumn<String> templateId = GeneratedColumn<String>(
+    'template_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    questType,
+    statKey,
+    rewardXp,
+    deadline,
+    doneOn,
+    templateId,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quests';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('quest_type')) {
+      context.handle(
+        _questTypeMeta,
+        questType.isAcceptableOrUnknown(data['quest_type']!, _questTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questTypeMeta);
+    }
+    if (data.containsKey('stat_key')) {
+      context.handle(
+        _statKeyMeta,
+        statKey.isAcceptableOrUnknown(data['stat_key']!, _statKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statKeyMeta);
+    }
+    if (data.containsKey('reward_xp')) {
+      context.handle(
+        _rewardXpMeta,
+        rewardXp.isAcceptableOrUnknown(data['reward_xp']!, _rewardXpMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rewardXpMeta);
+    }
+    if (data.containsKey('deadline')) {
+      context.handle(
+        _deadlineMeta,
+        deadline.isAcceptableOrUnknown(data['deadline']!, _deadlineMeta),
+      );
+    }
+    if (data.containsKey('done_on')) {
+      context.handle(
+        _doneOnMeta,
+        doneOn.isAcceptableOrUnknown(data['done_on']!, _doneOnMeta),
+      );
+    }
+    if (data.containsKey('template_id')) {
+      context.handle(
+        _templateIdMeta,
+        templateId.isAcceptableOrUnknown(data['template_id']!, _templateIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuestRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      questType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}quest_type'],
+      )!,
+      statKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}stat_key'],
+      )!,
+      rewardXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reward_xp'],
+      )!,
+      deadline: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deadline'],
+      ),
+      doneOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}done_on'],
+      ),
+      templateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}template_id'],
+      ),
+    );
+  }
+
+  @override
+  $QuestsTable createAlias(String alias) {
+    return $QuestsTable(attachedDatabase, alias);
+  }
+}
+
+class QuestRow extends DataClass implements Insertable<QuestRow> {
+  final int id;
+  final String title;
+  final String questType;
+  final String statKey;
+  final int rewardXp;
+
+  /// Opsional — deadline maksimal (PRD F6-AC1/AC6).
+  final DateTime? deadline;
+
+  /// Tanggal terakhir diselesaikan (PRD F6-AC5; daily quest reset otomatis).
+  final DateTime? doneOn;
+
+  /// ID template bila dari default (AC2); null untuk manual.
+  final String? templateId;
+  const QuestRow({
+    required this.id,
+    required this.title,
+    required this.questType,
+    required this.statKey,
+    required this.rewardXp,
+    this.deadline,
+    this.doneOn,
+    this.templateId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['title'] = Variable<String>(title);
+    map['quest_type'] = Variable<String>(questType);
+    map['stat_key'] = Variable<String>(statKey);
+    map['reward_xp'] = Variable<int>(rewardXp);
+    if (!nullToAbsent || deadline != null) {
+      map['deadline'] = Variable<DateTime>(deadline);
+    }
+    if (!nullToAbsent || doneOn != null) {
+      map['done_on'] = Variable<DateTime>(doneOn);
+    }
+    if (!nullToAbsent || templateId != null) {
+      map['template_id'] = Variable<String>(templateId);
+    }
+    return map;
+  }
+
+  QuestsCompanion toCompanion(bool nullToAbsent) {
+    return QuestsCompanion(
+      id: Value(id),
+      title: Value(title),
+      questType: Value(questType),
+      statKey: Value(statKey),
+      rewardXp: Value(rewardXp),
+      deadline: deadline == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deadline),
+      doneOn: doneOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(doneOn),
+      templateId: templateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(templateId),
+    );
+  }
+
+  factory QuestRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestRow(
+      id: serializer.fromJson<int>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      questType: serializer.fromJson<String>(json['questType']),
+      statKey: serializer.fromJson<String>(json['statKey']),
+      rewardXp: serializer.fromJson<int>(json['rewardXp']),
+      deadline: serializer.fromJson<DateTime?>(json['deadline']),
+      doneOn: serializer.fromJson<DateTime?>(json['doneOn']),
+      templateId: serializer.fromJson<String?>(json['templateId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'title': serializer.toJson<String>(title),
+      'questType': serializer.toJson<String>(questType),
+      'statKey': serializer.toJson<String>(statKey),
+      'rewardXp': serializer.toJson<int>(rewardXp),
+      'deadline': serializer.toJson<DateTime?>(deadline),
+      'doneOn': serializer.toJson<DateTime?>(doneOn),
+      'templateId': serializer.toJson<String?>(templateId),
+    };
+  }
+
+  QuestRow copyWith({
+    int? id,
+    String? title,
+    String? questType,
+    String? statKey,
+    int? rewardXp,
+    Value<DateTime?> deadline = const Value.absent(),
+    Value<DateTime?> doneOn = const Value.absent(),
+    Value<String?> templateId = const Value.absent(),
+  }) => QuestRow(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    questType: questType ?? this.questType,
+    statKey: statKey ?? this.statKey,
+    rewardXp: rewardXp ?? this.rewardXp,
+    deadline: deadline.present ? deadline.value : this.deadline,
+    doneOn: doneOn.present ? doneOn.value : this.doneOn,
+    templateId: templateId.present ? templateId.value : this.templateId,
+  );
+  QuestRow copyWithCompanion(QuestsCompanion data) {
+    return QuestRow(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      questType: data.questType.present ? data.questType.value : this.questType,
+      statKey: data.statKey.present ? data.statKey.value : this.statKey,
+      rewardXp: data.rewardXp.present ? data.rewardXp.value : this.rewardXp,
+      deadline: data.deadline.present ? data.deadline.value : this.deadline,
+      doneOn: data.doneOn.present ? data.doneOn.value : this.doneOn,
+      templateId: data.templateId.present
+          ? data.templateId.value
+          : this.templateId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestRow(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('questType: $questType, ')
+          ..write('statKey: $statKey, ')
+          ..write('rewardXp: $rewardXp, ')
+          ..write('deadline: $deadline, ')
+          ..write('doneOn: $doneOn, ')
+          ..write('templateId: $templateId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    questType,
+    statKey,
+    rewardXp,
+    deadline,
+    doneOn,
+    templateId,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestRow &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.questType == this.questType &&
+          other.statKey == this.statKey &&
+          other.rewardXp == this.rewardXp &&
+          other.deadline == this.deadline &&
+          other.doneOn == this.doneOn &&
+          other.templateId == this.templateId);
+}
+
+class QuestsCompanion extends UpdateCompanion<QuestRow> {
+  final Value<int> id;
+  final Value<String> title;
+  final Value<String> questType;
+  final Value<String> statKey;
+  final Value<int> rewardXp;
+  final Value<DateTime?> deadline;
+  final Value<DateTime?> doneOn;
+  final Value<String?> templateId;
+  const QuestsCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.questType = const Value.absent(),
+    this.statKey = const Value.absent(),
+    this.rewardXp = const Value.absent(),
+    this.deadline = const Value.absent(),
+    this.doneOn = const Value.absent(),
+    this.templateId = const Value.absent(),
+  });
+  QuestsCompanion.insert({
+    this.id = const Value.absent(),
+    required String title,
+    required String questType,
+    required String statKey,
+    required int rewardXp,
+    this.deadline = const Value.absent(),
+    this.doneOn = const Value.absent(),
+    this.templateId = const Value.absent(),
+  }) : title = Value(title),
+       questType = Value(questType),
+       statKey = Value(statKey),
+       rewardXp = Value(rewardXp);
+  static Insertable<QuestRow> custom({
+    Expression<int>? id,
+    Expression<String>? title,
+    Expression<String>? questType,
+    Expression<String>? statKey,
+    Expression<int>? rewardXp,
+    Expression<DateTime>? deadline,
+    Expression<DateTime>? doneOn,
+    Expression<String>? templateId,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (questType != null) 'quest_type': questType,
+      if (statKey != null) 'stat_key': statKey,
+      if (rewardXp != null) 'reward_xp': rewardXp,
+      if (deadline != null) 'deadline': deadline,
+      if (doneOn != null) 'done_on': doneOn,
+      if (templateId != null) 'template_id': templateId,
+    });
+  }
+
+  QuestsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? title,
+    Value<String>? questType,
+    Value<String>? statKey,
+    Value<int>? rewardXp,
+    Value<DateTime?>? deadline,
+    Value<DateTime?>? doneOn,
+    Value<String?>? templateId,
+  }) {
+    return QuestsCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      questType: questType ?? this.questType,
+      statKey: statKey ?? this.statKey,
+      rewardXp: rewardXp ?? this.rewardXp,
+      deadline: deadline ?? this.deadline,
+      doneOn: doneOn ?? this.doneOn,
+      templateId: templateId ?? this.templateId,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (questType.present) {
+      map['quest_type'] = Variable<String>(questType.value);
+    }
+    if (statKey.present) {
+      map['stat_key'] = Variable<String>(statKey.value);
+    }
+    if (rewardXp.present) {
+      map['reward_xp'] = Variable<int>(rewardXp.value);
+    }
+    if (deadline.present) {
+      map['deadline'] = Variable<DateTime>(deadline.value);
+    }
+    if (doneOn.present) {
+      map['done_on'] = Variable<DateTime>(doneOn.value);
+    }
+    if (templateId.present) {
+      map['template_id'] = Variable<String>(templateId.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestsCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('questType: $questType, ')
+          ..write('statKey: $statKey, ')
+          ..write('rewardXp: $rewardXp, ')
+          ..write('deadline: $deadline, ')
+          ..write('doneOn: $doneOn, ')
+          ..write('templateId: $templateId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $QuestStepsTable extends QuestSteps
+    with TableInfo<$QuestStepsTable, QuestStepRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $QuestStepsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _questIdMeta = const VerificationMeta(
+    'questId',
+  );
+  @override
+  late final GeneratedColumn<int> questId = GeneratedColumn<int>(
+    'quest_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES quests (id)',
+    ),
+  );
+  static const VerificationMeta _stepIndexMeta = const VerificationMeta(
+    'stepIndex',
+  );
+  @override
+  late final GeneratedColumn<int> stepIndex = GeneratedColumn<int>(
+    'step_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _doneMeta = const VerificationMeta('done');
+  @override
+  late final GeneratedColumn<bool> done = GeneratedColumn<bool>(
+    'done',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("done" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, questId, stepIndex, title, done];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quest_steps';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuestStepRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('quest_id')) {
+      context.handle(
+        _questIdMeta,
+        questId.isAcceptableOrUnknown(data['quest_id']!, _questIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_questIdMeta);
+    }
+    if (data.containsKey('step_index')) {
+      context.handle(
+        _stepIndexMeta,
+        stepIndex.isAcceptableOrUnknown(data['step_index']!, _stepIndexMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stepIndexMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('done')) {
+      context.handle(
+        _doneMeta,
+        done.isAcceptableOrUnknown(data['done']!, _doneMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  QuestStepRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuestStepRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      questId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quest_id'],
+      )!,
+      stepIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}step_index'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      done: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}done'],
+      )!,
+    );
+  }
+
+  @override
+  $QuestStepsTable createAlias(String alias) {
+    return $QuestStepsTable(attachedDatabase, alias);
+  }
+}
+
+class QuestStepRow extends DataClass implements Insertable<QuestStepRow> {
+  final int id;
+  final int questId;
+  final int stepIndex;
+  final String title;
+  final bool done;
+  const QuestStepRow({
+    required this.id,
+    required this.questId,
+    required this.stepIndex,
+    required this.title,
+    required this.done,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['quest_id'] = Variable<int>(questId);
+    map['step_index'] = Variable<int>(stepIndex);
+    map['title'] = Variable<String>(title);
+    map['done'] = Variable<bool>(done);
+    return map;
+  }
+
+  QuestStepsCompanion toCompanion(bool nullToAbsent) {
+    return QuestStepsCompanion(
+      id: Value(id),
+      questId: Value(questId),
+      stepIndex: Value(stepIndex),
+      title: Value(title),
+      done: Value(done),
+    );
+  }
+
+  factory QuestStepRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuestStepRow(
+      id: serializer.fromJson<int>(json['id']),
+      questId: serializer.fromJson<int>(json['questId']),
+      stepIndex: serializer.fromJson<int>(json['stepIndex']),
+      title: serializer.fromJson<String>(json['title']),
+      done: serializer.fromJson<bool>(json['done']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'questId': serializer.toJson<int>(questId),
+      'stepIndex': serializer.toJson<int>(stepIndex),
+      'title': serializer.toJson<String>(title),
+      'done': serializer.toJson<bool>(done),
+    };
+  }
+
+  QuestStepRow copyWith({
+    int? id,
+    int? questId,
+    int? stepIndex,
+    String? title,
+    bool? done,
+  }) => QuestStepRow(
+    id: id ?? this.id,
+    questId: questId ?? this.questId,
+    stepIndex: stepIndex ?? this.stepIndex,
+    title: title ?? this.title,
+    done: done ?? this.done,
+  );
+  QuestStepRow copyWithCompanion(QuestStepsCompanion data) {
+    return QuestStepRow(
+      id: data.id.present ? data.id.value : this.id,
+      questId: data.questId.present ? data.questId.value : this.questId,
+      stepIndex: data.stepIndex.present ? data.stepIndex.value : this.stepIndex,
+      title: data.title.present ? data.title.value : this.title,
+      done: data.done.present ? data.done.value : this.done,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestStepRow(')
+          ..write('id: $id, ')
+          ..write('questId: $questId, ')
+          ..write('stepIndex: $stepIndex, ')
+          ..write('title: $title, ')
+          ..write('done: $done')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, questId, stepIndex, title, done);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuestStepRow &&
+          other.id == this.id &&
+          other.questId == this.questId &&
+          other.stepIndex == this.stepIndex &&
+          other.title == this.title &&
+          other.done == this.done);
+}
+
+class QuestStepsCompanion extends UpdateCompanion<QuestStepRow> {
+  final Value<int> id;
+  final Value<int> questId;
+  final Value<int> stepIndex;
+  final Value<String> title;
+  final Value<bool> done;
+  const QuestStepsCompanion({
+    this.id = const Value.absent(),
+    this.questId = const Value.absent(),
+    this.stepIndex = const Value.absent(),
+    this.title = const Value.absent(),
+    this.done = const Value.absent(),
+  });
+  QuestStepsCompanion.insert({
+    this.id = const Value.absent(),
+    required int questId,
+    required int stepIndex,
+    required String title,
+    this.done = const Value.absent(),
+  }) : questId = Value(questId),
+       stepIndex = Value(stepIndex),
+       title = Value(title);
+  static Insertable<QuestStepRow> custom({
+    Expression<int>? id,
+    Expression<int>? questId,
+    Expression<int>? stepIndex,
+    Expression<String>? title,
+    Expression<bool>? done,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (questId != null) 'quest_id': questId,
+      if (stepIndex != null) 'step_index': stepIndex,
+      if (title != null) 'title': title,
+      if (done != null) 'done': done,
+    });
+  }
+
+  QuestStepsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? questId,
+    Value<int>? stepIndex,
+    Value<String>? title,
+    Value<bool>? done,
+  }) {
+    return QuestStepsCompanion(
+      id: id ?? this.id,
+      questId: questId ?? this.questId,
+      stepIndex: stepIndex ?? this.stepIndex,
+      title: title ?? this.title,
+      done: done ?? this.done,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (questId.present) {
+      map['quest_id'] = Variable<int>(questId.value);
+    }
+    if (stepIndex.present) {
+      map['step_index'] = Variable<int>(stepIndex.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (done.present) {
+      map['done'] = Variable<bool>(done.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuestStepsCompanion(')
+          ..write('id: $id, ')
+          ..write('questId: $questId, ')
+          ..write('stepIndex: $stepIndex, ')
+          ..write('title: $title, ')
+          ..write('done: $done')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2550,6 +3411,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActivityLogsTable activityLogs = $ActivityLogsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
   late final $StreakStateTable streakState = $StreakStateTable(this);
+  late final $QuestsTable quests = $QuestsTable(this);
+  late final $QuestStepsTable questSteps = $QuestStepsTable(this);
   late final Index xpEventsStatDay = Index(
     'xp_events_stat_day',
     'CREATE INDEX xp_events_stat_day ON xp_events (stat_key, occurred_on)',
@@ -2566,6 +3429,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activityLogs,
     settings,
     streakState,
+    quests,
+    questSteps,
     xpEventsStatDay,
   ];
 }
@@ -2821,6 +3686,24 @@ final class $$StatsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$QuestsTable, List<QuestRow>> _questsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.quests,
+    aliasName: 'stats__stat_key__quests__stat_key',
+  );
+
+  $$QuestsTableProcessedTableManager get questsRefs {
+    final manager = $$QuestsTableTableManager($_db, $_db.quests).filter(
+      (f) => f.statKey.statKey.sqlEquals($_itemColumn<String>('stat_key')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_questsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$StatsTableFilterComposer extends Composer<_$AppDatabase, $StatsTable> {
@@ -2887,6 +3770,31 @@ class $$StatsTableFilterComposer extends Composer<_$AppDatabase, $StatsTable> {
           }) => $$ActivityCategoriesTableFilterComposer(
             $db: $db,
             $table: $db.activityCategories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> questsRefs(
+    Expression<bool> Function($$QuestsTableFilterComposer f) f,
+  ) {
+    final $$QuestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.quests,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestsTableFilterComposer(
+            $db: $db,
+            $table: $db.quests,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2990,6 +3898,31 @@ class $$StatsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> questsRefs<T extends Object>(
+    Expression<T> Function($$QuestsTableAnnotationComposer a) f,
+  ) {
+    final $$QuestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.quests,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$StatsTableTableManager
@@ -3008,6 +3941,7 @@ class $$StatsTableTableManager
           PrefetchHooks Function({
             bool xpEventsRefs,
             bool activityCategoriesRefs,
+            bool questsRefs,
           })
         > {
   $$StatsTableTableManager(_$AppDatabase db, $StatsTable table)
@@ -3054,12 +3988,17 @@ class $$StatsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({xpEventsRefs = false, activityCategoriesRefs = false}) {
+              ({
+                xpEventsRefs = false,
+                activityCategoriesRefs = false,
+                questsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (xpEventsRefs) db.xpEvents,
                     if (activityCategoriesRefs) db.activityCategories,
+                    if (questsRefs) db.quests,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3102,6 +4041,19 @@ class $$StatsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (questsRefs)
+                        await $_getPrefetchedData<Stat, $StatsTable, QuestRow>(
+                          currentTable: table,
+                          referencedTable: $$StatsTableReferences
+                              ._questsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StatsTableReferences(db, table, p0).questsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.statKey == item.statKey,
+                              ),
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3122,7 +4074,11 @@ typedef $$StatsTableProcessedTableManager =
       $$StatsTableUpdateCompanionBuilder,
       (Stat, $$StatsTableReferences),
       Stat,
-      PrefetchHooks Function({bool xpEventsRefs, bool activityCategoriesRefs})
+      PrefetchHooks Function({
+        bool xpEventsRefs,
+        bool activityCategoriesRefs,
+        bool questsRefs,
+      })
     >;
 typedef $$XpEventsTableCreateCompanionBuilder = XpEventsCompanion Function({
   Value<int> id,
@@ -4628,6 +5584,764 @@ typedef $$StreakStateTableProcessedTableManager =
       StreakStateData,
       PrefetchHooks Function()
     >;
+typedef $$QuestsTableCreateCompanionBuilder = QuestsCompanion Function({
+  Value<int> id,
+  required String title,
+  required String questType,
+  required String statKey,
+  required int rewardXp,
+  Value<DateTime?> deadline,
+  Value<DateTime?> doneOn,
+  Value<String?> templateId,
+});
+typedef $$QuestsTableUpdateCompanionBuilder = QuestsCompanion Function({
+  Value<int> id,
+  Value<String> title,
+  Value<String> questType,
+  Value<String> statKey,
+  Value<int> rewardXp,
+  Value<DateTime?> deadline,
+  Value<DateTime?> doneOn,
+  Value<String?> templateId,
+});
+
+final class $$QuestsTableReferences
+    extends BaseReferences<_$AppDatabase, $QuestsTable, QuestRow> {
+  $$QuestsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $StatsTable _statKeyTable(_$AppDatabase db) =>
+      db.stats.createAlias('quests__stat_key__stats__stat_key');
+
+  $$StatsTableProcessedTableManager get statKey {
+    final $_column = $_itemColumn<String>('stat_key')!;
+
+    final manager = $$StatsTableTableManager(
+      $_db,
+      $_db.stats,
+    ).filter((f) => f.statKey.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_statKeyTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$QuestStepsTable, List<QuestStepRow>>
+  _questStepsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.questSteps,
+    aliasName: 'quests__id__quest_steps__quest_id',
+  );
+
+  $$QuestStepsTableProcessedTableManager get questStepsRefs {
+    final manager = $$QuestStepsTableTableManager(
+      $_db,
+      $_db.questSteps,
+    ).filter((f) => f.questId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_questStepsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$QuestsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestsTable> {
+  $$QuestsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questType => $composableBuilder(
+    column: $table.questType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rewardXp => $composableBuilder(
+    column: $table.rewardXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get doneOn => $composableBuilder(
+    column: $table.doneOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StatsTableFilterComposer get statKey {
+    final $$StatsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableFilterComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> questStepsRefs(
+    Expression<bool> Function($$QuestStepsTableFilterComposer f) f,
+  ) {
+    final $$QuestStepsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questSteps,
+      getReferencedColumn: (t) => t.questId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestStepsTableFilterComposer(
+            $db: $db,
+            $table: $db.questSteps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$QuestsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestsTable> {
+  $$QuestsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questType => $composableBuilder(
+    column: $table.questType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rewardXp => $composableBuilder(
+    column: $table.rewardXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deadline => $composableBuilder(
+    column: $table.deadline,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get doneOn => $composableBuilder(
+    column: $table.doneOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StatsTableOrderingComposer get statKey {
+    final $$StatsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableOrderingComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestsTable> {
+  $$QuestsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get questType =>
+      $composableBuilder(column: $table.questType, builder: (column) => column);
+
+  GeneratedColumn<int> get rewardXp =>
+      $composableBuilder(column: $table.rewardXp, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deadline =>
+      $composableBuilder(column: $table.deadline, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get doneOn =>
+      $composableBuilder(column: $table.doneOn, builder: (column) => column);
+
+  GeneratedColumn<String> get templateId => $composableBuilder(
+    column: $table.templateId,
+    builder: (column) => column,
+  );
+
+  $$StatsTableAnnotationComposer get statKey {
+    final $$StatsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.statKey,
+      referencedTable: $db.stats,
+      getReferencedColumn: (t) => t.statKey,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StatsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> questStepsRefs<T extends Object>(
+    Expression<T> Function($$QuestStepsTableAnnotationComposer a) f,
+  ) {
+    final $$QuestStepsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.questSteps,
+      getReferencedColumn: (t) => t.questId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestStepsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.questSteps,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$QuestsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestsTable,
+          QuestRow,
+          $$QuestsTableFilterComposer,
+          $$QuestsTableOrderingComposer,
+          $$QuestsTableAnnotationComposer,
+          $$QuestsTableCreateCompanionBuilder,
+          $$QuestsTableUpdateCompanionBuilder,
+          (QuestRow, $$QuestsTableReferences),
+          QuestRow,
+          PrefetchHooks Function({bool statKey, bool questStepsRefs})
+        > {
+  $$QuestsTableTableManager(_$AppDatabase db, $QuestsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> questType = const Value.absent(),
+                Value<String> statKey = const Value.absent(),
+                Value<int> rewardXp = const Value.absent(),
+                Value<DateTime?> deadline = const Value.absent(),
+                Value<DateTime?> doneOn = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+              }) => QuestsCompanion(
+                id: id,
+                title: title,
+                questType: questType,
+                statKey: statKey,
+                rewardXp: rewardXp,
+                deadline: deadline,
+                doneOn: doneOn,
+                templateId: templateId,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String title,
+                required String questType,
+                required String statKey,
+                required int rewardXp,
+                Value<DateTime?> deadline = const Value.absent(),
+                Value<DateTime?> doneOn = const Value.absent(),
+                Value<String?> templateId = const Value.absent(),
+              }) => QuestsCompanion.insert(
+                id: id,
+                title: title,
+                questType: questType,
+                statKey: statKey,
+                rewardXp: rewardXp,
+                deadline: deadline,
+                doneOn: doneOn,
+                templateId: templateId,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuestsTable, QuestRow>(table),
+                  $$QuestsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({statKey = false, questStepsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (questStepsRefs) db.questSteps],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (statKey) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.statKey,
+                        referencedTable: $$QuestsTableReferences._statKeyTable(
+                          db,
+                        ),
+                        referencedColumn: $$QuestsTableReferences
+                            ._statKeyTable(db)
+                            .statKey,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (questStepsRefs)
+                    await $_getPrefetchedData<
+                      QuestRow,
+                      $QuestsTable,
+                      QuestStepRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$QuestsTableReferences
+                          ._questStepsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$QuestsTableReferences(db, table, p0).questStepsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.questId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuestsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestsTable,
+      QuestRow,
+      $$QuestsTableFilterComposer,
+      $$QuestsTableOrderingComposer,
+      $$QuestsTableAnnotationComposer,
+      $$QuestsTableCreateCompanionBuilder,
+      $$QuestsTableUpdateCompanionBuilder,
+      (QuestRow, $$QuestsTableReferences),
+      QuestRow,
+      PrefetchHooks Function({bool statKey, bool questStepsRefs})
+    >;
+typedef $$QuestStepsTableCreateCompanionBuilder = QuestStepsCompanion Function({
+  Value<int> id,
+  required int questId,
+  required int stepIndex,
+  required String title,
+  Value<bool> done,
+});
+typedef $$QuestStepsTableUpdateCompanionBuilder = QuestStepsCompanion Function({
+  Value<int> id,
+  Value<int> questId,
+  Value<int> stepIndex,
+  Value<String> title,
+  Value<bool> done,
+});
+
+final class $$QuestStepsTableReferences
+    extends BaseReferences<_$AppDatabase, $QuestStepsTable, QuestStepRow> {
+  $$QuestStepsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $QuestsTable _questIdTable(_$AppDatabase db) =>
+      db.quests.createAlias('quest_steps__quest_id__quests__id');
+
+  $$QuestsTableProcessedTableManager get questId {
+    final $_column = $_itemColumn<int>('quest_id')!;
+
+    final manager = $$QuestsTableTableManager(
+      $_db,
+      $_db.quests,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_questIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$QuestStepsTableFilterComposer
+    extends Composer<_$AppDatabase, $QuestStepsTable> {
+  $$QuestStepsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stepIndex => $composableBuilder(
+    column: $table.stepIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$QuestsTableFilterComposer get questId {
+    final $$QuestsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questId,
+      referencedTable: $db.quests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestsTableFilterComposer(
+            $db: $db,
+            $table: $db.quests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestStepsTableOrderingComposer
+    extends Composer<_$AppDatabase, $QuestStepsTable> {
+  $$QuestStepsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stepIndex => $composableBuilder(
+    column: $table.stepIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get done => $composableBuilder(
+    column: $table.done,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$QuestsTableOrderingComposer get questId {
+    final $$QuestsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questId,
+      referencedTable: $db.quests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestsTableOrderingComposer(
+            $db: $db,
+            $table: $db.quests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestStepsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $QuestStepsTable> {
+  $$QuestStepsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get stepIndex =>
+      $composableBuilder(column: $table.stepIndex, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<bool> get done =>
+      $composableBuilder(column: $table.done, builder: (column) => column);
+
+  $$QuestsTableAnnotationComposer get questId {
+    final $$QuestsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.questId,
+      referencedTable: $db.quests,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$QuestsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.quests,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$QuestStepsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $QuestStepsTable,
+          QuestStepRow,
+          $$QuestStepsTableFilterComposer,
+          $$QuestStepsTableOrderingComposer,
+          $$QuestStepsTableAnnotationComposer,
+          $$QuestStepsTableCreateCompanionBuilder,
+          $$QuestStepsTableUpdateCompanionBuilder,
+          (QuestStepRow, $$QuestStepsTableReferences),
+          QuestStepRow,
+          PrefetchHooks Function({bool questId})
+        > {
+  $$QuestStepsTableTableManager(_$AppDatabase db, $QuestStepsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$QuestStepsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$QuestStepsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$QuestStepsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> questId = const Value.absent(),
+                Value<int> stepIndex = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<bool> done = const Value.absent(),
+              }) => QuestStepsCompanion(
+                id: id,
+                questId: questId,
+                stepIndex: stepIndex,
+                title: title,
+                done: done,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int questId,
+                required int stepIndex,
+                required String title,
+                Value<bool> done = const Value.absent(),
+              }) => QuestStepsCompanion.insert(
+                id: id,
+                questId: questId,
+                stepIndex: stepIndex,
+                title: title,
+                done: done,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$QuestStepsTable, QuestStepRow>(table),
+                  $$QuestStepsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({questId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (questId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.questId,
+                        referencedTable: $$QuestStepsTableReferences
+                            ._questIdTable(db),
+                        referencedColumn: $$QuestStepsTableReferences
+                            ._questIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$QuestStepsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $QuestStepsTable,
+      QuestStepRow,
+      $$QuestStepsTableFilterComposer,
+      $$QuestStepsTableOrderingComposer,
+      $$QuestStepsTableAnnotationComposer,
+      $$QuestStepsTableCreateCompanionBuilder,
+      $$QuestStepsTableUpdateCompanionBuilder,
+      (QuestStepRow, $$QuestStepsTableReferences),
+      QuestStepRow,
+      PrefetchHooks Function({bool questId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4646,4 +6360,8 @@ class $AppDatabaseManager {
       $$SettingsTableTableManager(_db, _db.settings);
   $$StreakStateTableTableManager get streakState =>
       $$StreakStateTableTableManager(_db, _db.streakState);
+  $$QuestsTableTableManager get quests =>
+      $$QuestsTableTableManager(_db, _db.quests);
+  $$QuestStepsTableTableManager get questSteps =>
+      $$QuestStepsTableTableManager(_db, _db.questSteps);
 }

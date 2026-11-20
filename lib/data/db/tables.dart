@@ -1,7 +1,5 @@
 import 'package:drift/drift.dart';
 
-/// Tabel `streak_states` (PRD F9): **single-row** (hanya id = 0).
-
 /// Tabel `characters` (PRD bagian 8). Nama kelas dibuat unik agar tidak
 /// bentrok dengan `Characters` milik package characters di Flutter.
 @DataClassName('PlayerCharacter')
@@ -84,6 +82,36 @@ class Settings extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Misi & quest (PRD F6). Drift-side data class dinama ulang jadi `QuestRow`
+/// agar tidak bentrok dengan entity domain `Quest`.
+@DataClassName('QuestRow')
+class Quests extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withLength(min: 1, max: 40)();
+  TextColumn get questType => text()(); // daily | weekly | main
+  TextColumn get statKey => text().references(Stats, #statKey)();
+  IntColumn get rewardXp => integer()();
+
+  /// Opsional — deadline maksimal (PRD F6-AC1/AC6).
+  DateTimeColumn get deadline => dateTime().nullable()();
+
+  /// Tanggal terakhir diselesaikan (PRD F6-AC5; daily quest reset otomatis).
+  DateTimeColumn get doneOn => dateTime().nullable()();
+
+  /// ID template bila dari default (AC2); null untuk manual.
+  TextColumn get templateId => text().nullable()();
+}
+
+/// Sublangkah di Main Quest (PRD F6-AC4).
+@DataClassName('QuestStepRow')
+class QuestSteps extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get questId => integer().references(Quests, #id)();
+  IntColumn get stepIndex => integer()();
+  TextColumn get title => text()();
+  BoolColumn get done => boolean().withDefault(const Constant(false))();
 }
 
 /// Streak pemain (PRD F9): state utama berimbang. Hanya satu baris (id = 0).

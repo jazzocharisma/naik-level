@@ -132,6 +132,8 @@ Aturan lengkap di **bagian 7**.
 - **AC5:** Quest harian bisa diatur berulang (misalnya setiap hari / hari kerja saja).
 - **AC6:** Quest yang melewati deadline ditandai "gagal" tanpa penalti XP (hanya memengaruhi statistik rekap).
 
+*Catatan F6: domain di `quest_calculator`/`quest_templates`/`quest_repository`; complete → `XpRepository.award(quest.stat, rewardXp)` + `XpRepository.award(DIS, disBonus)`. Siap dicolokkan ke UI (Home F5+).*
+
 ### F7. Achievement & Badge
 **User story:** Sebagai pengguna, saya ingin membuka pencapaian agar merasa dihargai.
 - **AC1:** Minimal 40 achievement dengan rarity: Common, Rare, Epic, Legendary.
@@ -484,7 +486,7 @@ docs/                        # arsitektur, ADR, screenshot
 
 ### Minggu 4 — Quest, Achievement, Streak
 - [x] Streak + freeze + `Clock` injectable + test (F9) — domain + provider + persistsi
-- [ ] Quest daily/weekly/main + template (F6)
+- [x] **Quest daily/weekly/main + template (F6)** — 3 tipe, quest manual & 15 template, complete → XP + bonus DIS, main steps dengan progress (schema v4)
 - [ ] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
 - [ ] Rilis v0.2.0
 

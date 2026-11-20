@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:naik_level/data/db/tables.dart';
 import 'package:naik_level/domain/default_activity_categories.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
+import 'package:naik_level/domain/quests/quest_templates.dart';
 
 part 'app_database.g.dart';
 
@@ -15,6 +16,8 @@ part 'app_database.g.dart';
     ActivityLogs,
     Settings,
     StreakState,
+    Quests,
+    QuestSteps,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -28,8 +31,9 @@ class AppDatabase extends _$AppDatabase {
   /// v1: karakter, stats, ledger XP, settings.
   /// v2: kategori & log aktivitas (F4).
   /// v3: streak state (F9).
+  /// v4: quests + quest steps (F6).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -45,6 +49,8 @@ class AppDatabase extends _$AppDatabase {
       await _seedActivityCategories();
       // Streak awal kosong.
       await into(streakState).insert(StreakStateCompanion.insert());
+      // Template quest bawaan (PRD F6-AC2).
+      await _seedDefaultQuests();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -55,6 +61,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(streakState);
         await into(streakState).insert(StreakStateCompanion.insert());
+      }
+      if (from < 4) {
+        await m.createTable(quests);
+        await m.createTable(questSteps);
+        await _seedDefaultQuests();
       }
     },
     beforeOpen: (details) async {
@@ -81,5 +92,43 @@ class AppDatabase extends _$AppDatabase {
           ),
       ]);
     });
+  }
+
+  /// Seeds semua template quest (PRD F6-AC2) — aman dipanggil kapan pun.
+  Future<void> _seedDefaultQuests() async {
+    final existing = await quests.count().getSingle();
+    if (existing > 0) {
+      return;
+    }
+
+    for (final template in defaultQuestTemplates) {
+      final deadline = template.deadlineDaysFromNow == null
+          ? null
+          : DateTime.now().add(
+              Duration(days: template.deadlineDaysFromNow ?? 7),
+            );
+
+      final id = await into(quests).insert(
+        QuestsCompanion.insert(
+          title: template.title,
+          questType: template.questType.name,
+          statKey: template.stat.code,
+          rewardXp: template.rewardXp,
+          deadline: Value(deadline),
+          templateId: Value(template.id),
+        ),
+      );
+
+      for (final step in template.steps) {
+        await into(questSteps).insert(
+          QuestStepsCompanion.insert(
+            questId: id,
+            stepIndex: step.index,
+            title: step.title,
+            done: Value(step.done),
+          ),
+        );
+      }
+    }
   }
 }

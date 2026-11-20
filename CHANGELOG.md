@@ -20,6 +20,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 - Form catat aktivitas (bottom sheet): pilih kategori, durasi, kesulitan,
   catatan, tanggal (maksimal 7 hari ke belakang), preview XP real-time,
   animasi `+XP` & dialog level-up.
+- **Quest system (F6)**: tiga tipe misi (Daily/Weekly/Main), quest manual &
+  15 template bawaan, selesaikan misi → XP ke stat + bonus DIS, progress
+  substeps Main Quest (schema v4).
 - Riwayat Aktivitas: daftar log, filter tanggal/stat, edit log, dan hapus
   log dengan koreksi ledger.
 - Halaman detail stat (F3-AC2): XP total/level, grafik XP 30 hari per stat,

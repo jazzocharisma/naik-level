@@ -179,3 +179,10 @@ class Budgets extends Table {
   IntColumn get limitAmount => integer()();
 }
 
+/// Riwayat insight yang sudah ditampilkan (PRD F12 AC4).
+/// Dipakai untuk dedup: jangan tampilkan insight sama dalam 3 hari.
+class InsightsShown extends Table {
+  TextColumn get ruleKey => text().unique()(); // ID unik per aturan
+  DateTimeColumn get shownAt => dateTime()();
+}
+

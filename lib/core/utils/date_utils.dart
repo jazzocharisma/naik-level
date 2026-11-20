@@ -19,6 +19,12 @@ DateTime startOfLocalDay(DateTime dateTime) {
   return DateTime(local.year, local.month, local.day);
 }
 
+/// Akhir hari lokal pukul 23:59:59.999.
+DateTime endOfLocalDay(DateTime dateTime) {
+  final local = dateTime.toLocal();
+  return DateTime(local.year, local.month, local.day, 23, 59, 59, 999);
+}
+
 /// Tanggal ringkas `dd/MM/yyyy` untuk tampilan.
 String formatDateId(DateTime dateTime) {
   final local = dateTime.toLocal();

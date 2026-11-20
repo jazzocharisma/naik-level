@@ -24,6 +24,7 @@ part 'app_database.g.dart';
     MoneyCategories,
     Transactions,
     Budgets,
+    InsightsShown,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -40,8 +41,9 @@ class AppDatabase extends _$AppDatabase {
   /// v4: quests + quest steps (F6).
   /// v5: achievement unlocks (F7).
   /// v6: wallets, money_categories, transactions, budgets (F8).
+  /// v7: insights_shown (F12).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -86,6 +88,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(transactions);
         await m.createTable(budgets);
         await _seedDefaultMoneyData();
+      }
+      if (from < 7) {
+        await m.createTable(insightsShown);
       }
     },
     beforeOpen: (details) async {

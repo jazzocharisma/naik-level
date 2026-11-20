@@ -5189,6 +5189,226 @@ class BudgetsCompanion extends UpdateCompanion<BudgetRow> {
   }
 }
 
+class $InsightsShownTable extends InsightsShown
+    with TableInfo<$InsightsShownTable, InsightsShownData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $InsightsShownTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _ruleKeyMeta = const VerificationMeta(
+    'ruleKey',
+  );
+  @override
+  late final GeneratedColumn<String> ruleKey = GeneratedColumn<String>(
+    'rule_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _shownAtMeta = const VerificationMeta(
+    'shownAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> shownAt = GeneratedColumn<DateTime>(
+    'shown_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [ruleKey, shownAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'insights_shown';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<InsightsShownData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('rule_key')) {
+      context.handle(
+        _ruleKeyMeta,
+        ruleKey.isAcceptableOrUnknown(data['rule_key']!, _ruleKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ruleKeyMeta);
+    }
+    if (data.containsKey('shown_at')) {
+      context.handle(
+        _shownAtMeta,
+        shownAt.isAcceptableOrUnknown(data['shown_at']!, _shownAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_shownAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => const {};
+  @override
+  InsightsShownData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return InsightsShownData(
+      ruleKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rule_key'],
+      )!,
+      shownAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}shown_at'],
+      )!,
+    );
+  }
+
+  @override
+  $InsightsShownTable createAlias(String alias) {
+    return $InsightsShownTable(attachedDatabase, alias);
+  }
+}
+
+class InsightsShownData extends DataClass
+    implements Insertable<InsightsShownData> {
+  final String ruleKey;
+  final DateTime shownAt;
+  const InsightsShownData({required this.ruleKey, required this.shownAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['rule_key'] = Variable<String>(ruleKey);
+    map['shown_at'] = Variable<DateTime>(shownAt);
+    return map;
+  }
+
+  InsightsShownCompanion toCompanion(bool nullToAbsent) {
+    return InsightsShownCompanion(
+      ruleKey: Value(ruleKey),
+      shownAt: Value(shownAt),
+    );
+  }
+
+  factory InsightsShownData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return InsightsShownData(
+      ruleKey: serializer.fromJson<String>(json['ruleKey']),
+      shownAt: serializer.fromJson<DateTime>(json['shownAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'ruleKey': serializer.toJson<String>(ruleKey),
+      'shownAt': serializer.toJson<DateTime>(shownAt),
+    };
+  }
+
+  InsightsShownData copyWith({String? ruleKey, DateTime? shownAt}) =>
+      InsightsShownData(
+        ruleKey: ruleKey ?? this.ruleKey,
+        shownAt: shownAt ?? this.shownAt,
+      );
+  InsightsShownData copyWithCompanion(InsightsShownCompanion data) {
+    return InsightsShownData(
+      ruleKey: data.ruleKey.present ? data.ruleKey.value : this.ruleKey,
+      shownAt: data.shownAt.present ? data.shownAt.value : this.shownAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsightsShownData(')
+          ..write('ruleKey: $ruleKey, ')
+          ..write('shownAt: $shownAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(ruleKey, shownAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is InsightsShownData &&
+          other.ruleKey == this.ruleKey &&
+          other.shownAt == this.shownAt);
+}
+
+class InsightsShownCompanion extends UpdateCompanion<InsightsShownData> {
+  final Value<String> ruleKey;
+  final Value<DateTime> shownAt;
+  final Value<int> rowid;
+  const InsightsShownCompanion({
+    this.ruleKey = const Value.absent(),
+    this.shownAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  InsightsShownCompanion.insert({
+    required String ruleKey,
+    required DateTime shownAt,
+    this.rowid = const Value.absent(),
+  }) : ruleKey = Value(ruleKey),
+       shownAt = Value(shownAt);
+  static Insertable<InsightsShownData> custom({
+    Expression<String>? ruleKey,
+    Expression<DateTime>? shownAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (ruleKey != null) 'rule_key': ruleKey,
+      if (shownAt != null) 'shown_at': shownAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  InsightsShownCompanion copyWith({
+    Value<String>? ruleKey,
+    Value<DateTime>? shownAt,
+    Value<int>? rowid,
+  }) {
+    return InsightsShownCompanion(
+      ruleKey: ruleKey ?? this.ruleKey,
+      shownAt: shownAt ?? this.shownAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (ruleKey.present) {
+      map['rule_key'] = Variable<String>(ruleKey.value);
+    }
+    if (shownAt.present) {
+      map['shown_at'] = Variable<DateTime>(shownAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('InsightsShownCompanion(')
+          ..write('ruleKey: $ruleKey, ')
+          ..write('shownAt: $shownAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5212,6 +5432,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $BudgetsTable budgets = $BudgetsTable(this);
+  late final $InsightsShownTable insightsShown = $InsightsShownTable(this);
   late final Index xpEventsStatDay = Index(
     'xp_events_stat_day',
     'CREATE INDEX xp_events_stat_day ON xp_events (stat_key, occurred_on)',
@@ -5235,6 +5456,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     moneyCategories,
     transactions,
     budgets,
+    insightsShown,
     xpEventsStatDay,
   ];
 }
@@ -9946,6 +10168,162 @@ typedef $$BudgetsTableProcessedTableManager =
       BudgetRow,
       PrefetchHooks Function({bool categoryId})
     >;
+typedef $$InsightsShownTableCreateCompanionBuilder =
+    InsightsShownCompanion Function({
+      required String ruleKey,
+      required DateTime shownAt,
+      Value<int> rowid,
+    });
+typedef $$InsightsShownTableUpdateCompanionBuilder =
+    InsightsShownCompanion Function({
+      Value<String> ruleKey,
+      Value<DateTime> shownAt,
+      Value<int> rowid,
+    });
+
+class $$InsightsShownTableFilterComposer
+    extends Composer<_$AppDatabase, $InsightsShownTable> {
+  $$InsightsShownTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get ruleKey => $composableBuilder(
+    column: $table.ruleKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$InsightsShownTableOrderingComposer
+    extends Composer<_$AppDatabase, $InsightsShownTable> {
+  $$InsightsShownTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get ruleKey => $composableBuilder(
+    column: $table.ruleKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get shownAt => $composableBuilder(
+    column: $table.shownAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$InsightsShownTableAnnotationComposer
+    extends Composer<_$AppDatabase, $InsightsShownTable> {
+  $$InsightsShownTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get ruleKey =>
+      $composableBuilder(column: $table.ruleKey, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get shownAt =>
+      $composableBuilder(column: $table.shownAt, builder: (column) => column);
+}
+
+class $$InsightsShownTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $InsightsShownTable,
+          InsightsShownData,
+          $$InsightsShownTableFilterComposer,
+          $$InsightsShownTableOrderingComposer,
+          $$InsightsShownTableAnnotationComposer,
+          $$InsightsShownTableCreateCompanionBuilder,
+          $$InsightsShownTableUpdateCompanionBuilder,
+          (
+            InsightsShownData,
+            BaseReferences<
+              _$AppDatabase,
+              $InsightsShownTable,
+              InsightsShownData
+            >,
+          ),
+          InsightsShownData,
+          PrefetchHooks Function()
+        > {
+  $$InsightsShownTableTableManager(_$AppDatabase db, $InsightsShownTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$InsightsShownTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$InsightsShownTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$InsightsShownTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> ruleKey = const Value.absent(),
+                Value<DateTime> shownAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => InsightsShownCompanion(
+                ruleKey: ruleKey,
+                shownAt: shownAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String ruleKey,
+                required DateTime shownAt,
+                Value<int> rowid = const Value.absent(),
+              }) => InsightsShownCompanion.insert(
+                ruleKey: ruleKey,
+                shownAt: shownAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$InsightsShownTable, InsightsShownData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $InsightsShownTable,
+                    InsightsShownData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$InsightsShownTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $InsightsShownTable,
+      InsightsShownData,
+      $$InsightsShownTableFilterComposer,
+      $$InsightsShownTableOrderingComposer,
+      $$InsightsShownTableAnnotationComposer,
+      $$InsightsShownTableCreateCompanionBuilder,
+      $$InsightsShownTableUpdateCompanionBuilder,
+      (
+        InsightsShownData,
+        BaseReferences<_$AppDatabase, $InsightsShownTable, InsightsShownData>,
+      ),
+      InsightsShownData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -9978,4 +10356,6 @@ class $AppDatabaseManager {
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$BudgetsTableTableManager get budgets =>
       $$BudgetsTableTableManager(_db, _db.budgets);
+  $$InsightsShownTableTableManager get insightsShown =>
+      $$InsightsShownTableTableManager(_db, _db.insightsShown);
 }

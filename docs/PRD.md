@@ -487,14 +487,14 @@ docs/                        # arsitektur, ADR, screenshot
 ### Minggu 4 — Quest, Achievement, Streak
 - [x] Streak + freeze + `Clock` injectable + test (F9) — domain + provider + persistsi
 - [x] **Quest daily/weekly/main + template (F6)** — 3 tipe, quest manual & 15 template, complete → XP + bonus DIS, main steps dengan progress (schema v4)
-- [ ] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
-- [ ] Rilis v0.2.0
+- [x] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
+- [x] Rilis v0.2.0
 
 ### Minggu 5 — Money Tracker
-- [ ] Dompet, kategori, transaksi, transfer (F8)
-- [ ] Budget bulanan + indikator
-- [ ] Integrasi XP Wealth dan achievement finansial
-- [ ] Format Rupiah, test perhitungan saldo/budget
+- [x] Dompet, kategori, transaksi, transfer (F8)
+- [x] Budget bulanan + indikator
+- [x] Integrasi XP Wealth dan achievement finansial
+- [x] Format Rupiah, test perhitungan saldo/budget
 - [ ] Rilis v0.3.0
 
 ### Minggu 6 — Recap, Class, Insight

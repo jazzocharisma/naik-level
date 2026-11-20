@@ -239,27 +239,61 @@ class MoneyScreen extends ConsumerWidget {
                         final tx = transactions[index];
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: PixelPanel(
-                            child: Row(
-                              children: [
-                                _TransactionKindIcon(tx.kind),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${CurrencyFormatter.format(tx.amount)} ${tx.note != null ? "- ${tx.note}" : ""}',
-                                        style: const TextStyle(
-                                          fontFamily: 'PixelifySans',
-                                          fontSize: 12,
-                                          color: PixelColors.textPrimary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                          child: Dismissible(
+                            key: Key('tx_${tx.id}'),
+                            direction: DismissDirection.endToStart,
+                            background: Container(
+                              color: PixelColors.red,
+                              alignment: Alignment.centerRight,
+                              padding: const EdgeInsets.only(right: 16),
+                              child: const Icon(Icons.delete, color: Colors.white),
+                            ),
+                            confirmDismiss: (direction) async {
+                              return await showDialog<bool>(
+                                context: context,
+                                builder: (ctx) => AlertDialog(
+                                  title: const Text('Hapus Transaksi?'),
+                                  content: const Text('XP Wealth akan dikurangi.'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx, false),
+                                      child: const Text('BATAL'),
+                                    ),
+                                    TextButton(
+                                      onPressed: () => Navigator.pop(ctx, true),
+                                      child: const Text('HAPUS', style: TextStyle(color: PixelColors.red)),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              );
+                            },
+                            onDismissed: (direction) async {
+                              await repo.deleteTransaction(tx.id);
+                              await ref.read(xpRepositoryProvider).removeBySource(XpSourceType.finance, tx.id);
+                              await ref.read(xpRepositoryProvider).removeBySource(XpSourceType.financeSavings, tx.id);
+                            },
+                            child: PixelPanel(
+                              child: Row(
+                                children: [
+                                  _TransactionKindIcon(tx.kind),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          '${CurrencyFormatter.format(tx.amount)} ${tx.note != null ? "- ${tx.note}" : ""}',
+                                          style: const TextStyle(
+                                            fontFamily: 'PixelifySans',
+                                            fontSize: 12,
+                                            color: PixelColors.textPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );

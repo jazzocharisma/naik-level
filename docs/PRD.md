@@ -495,6 +495,7 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Budget bulanan + indikator
 - [x] Integrasi XP Wealth dan achievement finansial
 - [x] Format Rupiah, test perhitungan saldo/budget
+- [x] Custom kategori & dompet CRUD + Monthly trend chart (F8 polish)
 - [ ] Rilis v0.3.0
 
 ### Minggu 6 — Recap, Class, Insight

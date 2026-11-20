@@ -4,16 +4,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/app/providers.dart';
 import 'package:naik_level/core/game_config.dart';
+import 'package:naik_level/core/theme/money_icons.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/utils/currency_formatter.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/core/widgets/pixel_text_field.dart';
+import 'package:naik_level/data/repositories/money_repository.dart';
 import 'package:naik_level/data/repositories/money_repository_provider.dart';
 import 'package:naik_level/data/repositories/xp_repository_provider.dart';
 import 'package:naik_level/domain/entities/budget.dart';
 import 'package:naik_level/domain/entities/money_category.dart';
 import 'package:naik_level/domain/entities/money_transaction.dart';
+import 'package:naik_level/domain/entities/monthly_spending.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/wallet.dart';
 import 'package:naik_level/domain/entities/xp_source_type.dart';
@@ -83,13 +86,23 @@ class MoneyScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // --- Daftar Dompet ---
-                const Text(
-                  'DOMPET',
-                  style: TextStyle(
-                    fontFamily: 'PressStart2P',
-                    fontSize: 10,
-                    color: PixelColors.textPrimary,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'DOMPET',
+                      style: TextStyle(
+                        fontFamily: 'PressStart2P',
+                        fontSize: 10,
+                        color: PixelColors.textPrimary,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.settings, color: PixelColors.gold, size: 16),
+                      onPressed: () => _showWalletManagement(context, ref),
+                      tooltip: 'Kelola Dompet',
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 for (final wallet in wallets)
@@ -98,8 +111,8 @@ class MoneyScreen extends ConsumerWidget {
                     child: PixelPanel(
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons.account_balance_wallet,
+                          Icon(
+                            iconForWallet(wallet.icon),
                             color: PixelColors.gold,
                             size: 32,
                           ),
@@ -193,8 +206,32 @@ class MoneyScreen extends ConsumerWidget {
                 const SizedBox(height: 24),
 
                 // --- Grafik Pengeluaran ---
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'GRAFIK PENGELUARAN',
+                      style: TextStyle(
+                        fontFamily: 'PressStart2P',
+                        fontSize: 10,
+                        color: PixelColors.textPrimary,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.category, color: PixelColors.gold, size: 16),
+                      onPressed: () => _showCategoryManagement(context, ref),
+                      tooltip: 'Kelola Kategori',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 200,
+                  child: DonutSpendingChart(month: currentMonth),
+                ),
+                const SizedBox(height: 16),
                 const Text(
-                  'GRAFIK PENGELUARAN',
+                  'TREN BULANAN (Pengeluaran)',
                   style: TextStyle(
                     fontFamily: 'PressStart2P',
                     fontSize: 10,
@@ -203,8 +240,8 @@ class MoneyScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
-                  height: 200,
-                  child: DonutSpendingChart(month: currentMonth),
+                  height: 120,
+                  child: MonthlyTrendChart(month: currentMonth),
                 ),
                 const SizedBox(height: 24),
 
@@ -716,6 +753,679 @@ class MoneyScreen extends ConsumerWidget {
           );
         },
       ),
+    );
+  }
+
+  void _showWalletManagement(BuildContext context, WidgetRef ref) async {
+    final repo = ref.read(moneyRepositoryProvider);
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          return Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.8,
+            ),
+            decoration: const BoxDecoration(
+              color: PixelColors.surface,
+              border: Border(top: BorderSide(color: PixelColors.border, width: 2)),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: FutureBuilder<List<Wallet>>(
+              future: repo.getAllWallets(),
+              builder: (ctx, snapshot) {
+                final wallets = snapshot.data ?? [];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'KELOLA DOMPET',
+                          style: TextStyle(
+                            fontFamily: 'PressStart2P',
+                            fontSize: 12,
+                            color: PixelColors.textPrimary,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add_circle, color: PixelColors.gold),
+                          onPressed: () async {
+                            await _showWalletFormDialog(ctx, repo);
+                            setSheetState(() {});
+                            ref.invalidate(moneyRepositoryProvider);
+                          },
+                          tooltip: 'Tambah Dompet',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: wallets.length,
+                        itemBuilder: (ctx, index) {
+                          final wallet = wallets[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: PixelPanel(
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    iconForWallet(wallet.icon),
+                                    color: PixelColors.gold,
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          wallet.name,
+                                          style: const TextStyle(
+                                            fontFamily: 'PressStart2P',
+                                            fontSize: 9,
+                                            color: PixelColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${wallet.typeName} • ${CurrencyFormatter.format(wallet.currentBalance)}',
+                                          style: const TextStyle(
+                                            fontFamily: 'PixelifySans',
+                                            fontSize: 11,
+                                            color: PixelColors.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.edit, color: PixelColors.textMuted, size: 18),
+                                    onPressed: () async {
+                                      await _showWalletFormDialog(ctx, repo, editWallet: wallet);
+                                      setSheetState(() {});
+                                      ref.invalidate(moneyRepositoryProvider);
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete, color: PixelColors.red, size: 18),
+                                    onPressed: () async {
+                                      final hasTx = await repo.hasTransactionsForWallet(wallet.id);
+                                      if (hasTx) {
+                                        if (ctx.mounted) {
+                                          ScaffoldMessenger.of(ctx).showSnackBar(
+                                            const SnackBar(content: Text('Dompet masih memiliki transaksi terkait')),
+                                          );
+                                        }
+                                        return;
+                                      }
+                                      if (wallets.length <= 1) {
+                                        if (ctx.mounted) {
+                                          ScaffoldMessenger.of(ctx).showSnackBar(
+                                            const SnackBar(content: Text('Minimal harus ada 1 dompet')),
+                                          );
+                                        }
+                                        return;
+                                      }
+                                      if (!ctx.mounted) return;
+                                      final confirm = await showDialog<bool>(
+                                        context: ctx,
+                                        builder: (c) => AlertDialog(
+                                          backgroundColor: PixelColors.surface,
+                                          title: const Text('Hapus Dompet?'),
+                                          content: Text('Dompet "${wallet.name}" akan dihapus permanen.'),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(c, false),
+                                              child: const Text('BATAL'),
+                                            ),
+                                            TextButton(
+                                              onPressed: () => Navigator.pop(c, true),
+                                              child: const Text('HAPUS', style: TextStyle(color: PixelColors.red)),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm == true) {
+                                        await repo.deleteWallet(wallet.id);
+                                        setSheetState(() {});
+                                        ref.invalidate(moneyRepositoryProvider);
+                                      }
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _showWalletFormDialog(
+    BuildContext context,
+    MoneyRepository repo, {
+    Wallet? editWallet,
+  }) async {
+    final isEditing = editWallet != null;
+    final nameCtrl = TextEditingController(text: editWallet?.name ?? '');
+    final balanceCtrl = TextEditingController(text: editWallet?.initialBalance.toString() ?? '0');
+    final selectedType = ValueNotifier<WalletType>(editWallet?.type ?? WalletType.cash);
+    final selectedIcon = ValueNotifier<String>(editWallet?.icon ?? 'account_balance_wallet');
+
+    final availableIcons = [
+      'account_balance_wallet',
+      'account_balance',
+      'credit_card',
+      'payments',
+      'savings',
+    ];
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          backgroundColor: PixelColors.surface,
+          shape: const RoundedRectangleBorder(),
+          title: Text(
+            isEditing ? 'UBAH DOMPET' : 'TAMBAH DOMPET',
+            style: const TextStyle(
+              fontFamily: 'PressStart2P',
+              fontSize: 12,
+              color: PixelColors.textPrimary,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PixelTextField(
+                  controller: nameCtrl,
+                  label: 'Nama Dompet',
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<WalletType>(
+                  valueListenable: selectedType,
+                  builder: (context, val, _) {
+                    return DropdownButtonFormField<WalletType>(
+                      decoration: const InputDecoration(
+                        labelText: 'Jenis Akun',
+                        filled: true,
+                        fillColor: PixelColors.background,
+                      ),
+                      initialValue: val,
+                      items: WalletType.values.map((t) {
+                        return DropdownMenuItem(value: t, child: Text(t.typeName));
+                      }).toList(),
+                      onChanged: (v) {
+                        if (v != null) selectedType.value = v;
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                PixelTextField(
+                  controller: balanceCtrl,
+                  label: 'Saldo Awal (Rp)',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ikon:',
+                  style: TextStyle(fontFamily: 'PixelifySans', color: PixelColors.textMuted),
+                ),
+                const SizedBox(height: 8),
+                ValueListenableBuilder<String>(
+                  valueListenable: selectedIcon,
+                  builder: (context, val, _) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: availableIcons.map((ic) {
+                        final isSel = ic == val;
+                        return GestureDetector(
+                          onTap: () => selectedIcon.value = ic,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: isSel ? PixelColors.gold : PixelColors.background,
+                              border: Border.all(color: PixelColors.border, width: 2),
+                            ),
+                            child: Icon(
+                              iconForWallet(ic),
+                              color: isSel ? PixelColors.background : PixelColors.textPrimary,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: const Text('BATAL', style: TextStyle(color: PixelColors.textMuted)),
+            ),
+            PixelButton(
+              label: 'SIMPAN',
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                final balance = int.tryParse(balanceCtrl.text) ?? 0;
+                if (name.isEmpty) return;
+
+                if (isEditing) {
+                  await repo.updateWallet(
+                    id: editWallet.id,
+                    name: name,
+                    type: selectedType.value,
+                    icon: selectedIcon.value,
+                    initialBalance: balance,
+                  );
+                } else {
+                  await repo.createWallet(
+                    name: name,
+                    type: selectedType.value,
+                    icon: selectedIcon.value,
+                    initialBalance: balance,
+                  );
+                }
+                if (dialogCtx.mounted) {
+                  Navigator.of(dialogCtx).pop();
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showCategoryManagement(BuildContext context, WidgetRef ref) async {
+    final repo = ref.read(moneyRepositoryProvider);
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          return Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(ctx).size.height * 0.8,
+            ),
+            decoration: const BoxDecoration(
+              color: PixelColors.surface,
+              border: Border(top: BorderSide(color: PixelColors.border, width: 2)),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: FutureBuilder<List<MoneyCategory>>(
+              future: repo.getAllCategories(),
+              builder: (ctx, snapshot) {
+                final categories = snapshot.data ?? [];
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'KELOLA KATEGORI',
+                          style: TextStyle(
+                            fontFamily: 'PressStart2P',
+                            fontSize: 12,
+                            color: PixelColors.textPrimary,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.add_circle, color: PixelColors.gold),
+                          onPressed: () async {
+                            await _showCategoryFormDialog(ctx, repo);
+                            setSheetState(() {});
+                            ref.invalidate(moneyRepositoryProvider);
+                          },
+                          tooltip: 'Tambah Kategori',
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: categories.length,
+                        itemBuilder: (ctx, index) {
+                          final category = categories[index];
+                          final isExpense = category.kind == TransactionKind.expense;
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: PixelPanel(
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    iconForMoneyCategory(category.icon),
+                                    color: isExpense ? PixelColors.red : PixelColors.green,
+                                    size: 24,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          category.name,
+                                          style: const TextStyle(
+                                            fontFamily: 'PressStart2P',
+                                            fontSize: 9,
+                                            color: PixelColors.textPrimary,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          '${isExpense ? "Pengeluaran" : "Pemasukan"} • ${category.isCustom ? "Kustom" : "Bawaan"}',
+                                          style: TextStyle(
+                                            fontFamily: 'PixelifySans',
+                                            fontSize: 11,
+                                            color: category.isCustom ? PixelColors.gold : PixelColors.textMuted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (category.isCustom) ...[
+                                    IconButton(
+                                      icon: const Icon(Icons.edit, color: PixelColors.textMuted, size: 18),
+                                      onPressed: () async {
+                                        await _showCategoryFormDialog(ctx, repo, editCategory: category);
+                                        setSheetState(() {});
+                                        ref.invalidate(moneyRepositoryProvider);
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete, color: PixelColors.red, size: 18),
+                                      onPressed: () async {
+                                        final hasTx = await repo.hasTransactionsForCategory(category.id);
+                                        if (hasTx) {
+                                          if (ctx.mounted) {
+                                            ScaffoldMessenger.of(ctx).showSnackBar(
+                                              const SnackBar(content: Text('Kategori masih memiliki transaksi terkait')),
+                                            );
+                                          }
+                                          return;
+                                        }
+                                        if (!ctx.mounted) return;
+                                        final confirm = await showDialog<bool>(
+                                          context: ctx,
+                                          builder: (c) => AlertDialog(
+                                            backgroundColor: PixelColors.surface,
+                                            title: const Text('Hapus Kategori?'),
+                                            content: Text('Kategori "${category.name}" akan dihapus permanen.'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(c, false),
+                                                child: const Text('BATAL'),
+                                              ),
+                                              TextButton(
+                                                onPressed: () => Navigator.pop(c, true),
+                                                child: const Text('HAPUS', style: TextStyle(color: PixelColors.red)),
+                                              ),
+                                            ],
+                                          ),
+                                        );
+                                        if (confirm == true) {
+                                          await repo.deleteCategory(category.id);
+                                          setSheetState(() {});
+                                          ref.invalidate(moneyRepositoryProvider);
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _showCategoryFormDialog(
+    BuildContext context,
+    MoneyRepository repo, {
+    MoneyCategory? editCategory,
+  }) async {
+    final isEditing = editCategory != null;
+    final nameCtrl = TextEditingController(text: editCategory?.name ?? '');
+    final selectedKind = ValueNotifier<TransactionKind>(editCategory?.kind ?? TransactionKind.expense);
+    final selectedIcon = ValueNotifier<String>(editCategory?.icon ?? 'shopping_bag');
+
+    final availableIcons = [
+      'shopping_bag',
+      'restaurant',
+      'directions_bus',
+      'receipt_long',
+      'sports_esports',
+      'medical_services',
+      'school',
+      'savings',
+      'payments',
+      'card_giftcard',
+      'laptop_mac',
+      'trending_up',
+      'redeem',
+      'attach_money',
+      'flight',
+      'pets',
+      'local_cafe',
+      'fitness_center',
+      'more_horiz',
+    ];
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          backgroundColor: PixelColors.surface,
+          shape: const RoundedRectangleBorder(),
+          title: Text(
+            isEditing ? 'UBAH KATEGORI' : 'TAMBAH KATEGORI',
+            style: const TextStyle(
+              fontFamily: 'PressStart2P',
+              fontSize: 12,
+              color: PixelColors.textPrimary,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PixelTextField(
+                  controller: nameCtrl,
+                  label: 'Nama Kategori',
+                ),
+                const SizedBox(height: 12),
+                ValueListenableBuilder<TransactionKind>(
+                  valueListenable: selectedKind,
+                  builder: (context, val, _) {
+                    return Row(
+                      children: [
+                        _KindChip(TransactionKind.expense, 'Pengeluaran', val, (k) => selectedKind.value = k),
+                        const SizedBox(width: 8),
+                        _KindChip(TransactionKind.income, 'Pemasukan', val, (k) => selectedKind.value = k),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ikon:',
+                  style: TextStyle(fontFamily: 'PixelifySans', color: PixelColors.textMuted),
+                ),
+                const SizedBox(height: 8),
+                ValueListenableBuilder<String>(
+                  valueListenable: selectedIcon,
+                  builder: (context, val, _) {
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: availableIcons.map((ic) {
+                        final isSel = ic == val;
+                        return GestureDetector(
+                          onTap: () => selectedIcon.value = ic,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: isSel ? PixelColors.gold : PixelColors.background,
+                              border: Border.all(color: PixelColors.border, width: 2),
+                            ),
+                            child: Icon(
+                              iconForMoneyCategory(ic),
+                              color: isSel ? PixelColors.background : PixelColors.textPrimary,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: const Text('BATAL', style: TextStyle(color: PixelColors.textMuted)),
+            ),
+            PixelButton(
+              label: 'SIMPAN',
+              onPressed: () async {
+                final name = nameCtrl.text.trim();
+                if (name.isEmpty) return;
+
+                if (isEditing) {
+                  await repo.updateCategory(
+                    id: editCategory.id,
+                    name: name,
+                    kind: selectedKind.value,
+                    icon: selectedIcon.value,
+                  );
+                } else {
+                  await repo.createCategory(
+                    name: name,
+                    kind: selectedKind.value,
+                    icon: selectedIcon.value,
+                  );
+                }
+                if (dialogCtx.mounted) {
+                  Navigator.of(dialogCtx).pop();
+                }
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class MonthlyTrendChart extends ConsumerWidget {
+  const MonthlyTrendChart({required this.month, super.key});
+  final String month;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final repo = ref.watch(moneyRepositoryProvider);
+    return FutureBuilder<List<MonthlySpending>>(
+      future: repo.getMonthlySpendingTrend(months: 6),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.isEmpty) {
+          return const Center(
+            child: Text(
+              'Belum ada data tren',
+              style: TextStyle(color: PixelColors.textMuted),
+            ),
+          );
+        }
+        final data = snapshot.data!;
+        final maxVal = data.fold<int>(0, (max, m) => m.totalExpense > max ? m.totalExpense : max);
+
+        final spots = [
+          for (var i = 0; i < data.length; i++)
+            FlSpot(i.toDouble(), data[i].totalExpense.toDouble()),
+        ];
+
+        return LineChart(
+          LineChartData(
+            backgroundColor: PixelColors.background,
+            titlesData: FlTitlesData(
+              leftTitles: const AxisTitles(axisNameWidget: null),
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  getTitlesWidget: (value, meta) {
+                    final idx = value.toInt();
+                    if (idx < 0 || idx >= data.length) return const SizedBox.shrink();
+                    final month = data[idx].month;
+                    final parts = month.split('-');
+                    return Text(
+                      parts[1],
+                      style: const TextStyle(
+                        fontFamily: 'PixelifySans',
+                        fontSize: 9,
+                        color: PixelColors.textMuted,
+                      ),
+                    );
+                  },
+                  interval: 1,
+                ),
+              ),
+            ),
+            minX: 0,
+            maxX: data.length > 1 ? data.length - 1.0 : 1.0,
+            minY: 0,
+            maxY: maxVal == 0 ? 1000000 : maxVal * 1.1,
+            lineBarsData: [
+              LineChartBarData(
+                isStrokeCapRound: true,
+                spots: spots,
+                color: PixelColors.gold,
+                dotData: const FlDotData(show: true),
+                barWidth: 2,
+              ),
+            ],
+            gridData: const FlGridData(show: false),
+          ),
+        );
+      },
     );
   }
 }

@@ -1,6 +1,15 @@
 /// Jenis dompet/akun (PRD F8-AC2).
 enum WalletType { cash, bank, ewallet, savings }
 
+extension WalletTypeLabel on WalletType {
+  String get typeName => switch (this) {
+        WalletType.cash => 'Tunai',
+        WalletType.bank => 'Bank',
+        WalletType.ewallet => 'E-Wallet',
+        WalletType.savings => 'Tabungan',
+      };
+}
+
 /// Dompet/akun keuangan milik pengguna.
 class Wallet {
   const Wallet({

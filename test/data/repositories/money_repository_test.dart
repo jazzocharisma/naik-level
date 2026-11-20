@@ -6,6 +6,7 @@ import 'package:naik_level/data/repositories/money_repository.dart';
 import 'package:naik_level/data/repositories/xp_repository.dart';
 import 'package:naik_level/domain/clock.dart';
 import 'package:naik_level/domain/entities/money_category.dart';
+import 'package:naik_level/domain/entities/wallet.dart';
 
 void main() {
   late AppDatabase db;
@@ -260,6 +261,149 @@ void main() {
       // Coba tutup lagi, harus return false karena sudah ditutup
       final closedAgain = await repo.closeMonth('2026-11', xpRepo: xpRepo);
       expect(closedAgain, isFalse);
+    });
+  });
+
+  group('wallet CRUD & hasTransactions', () {
+    test('membuat, memperbarui, cek transaksi, dan menghapus dompet', () async {
+      final walletId = await repo.createWallet(
+        name: 'Bank Jago',
+        type: WalletType.bank,
+        icon: 'account_balance',
+        initialBalance: 500000,
+      );
+
+      var wallets = await repo.getAllWallets();
+      var wallet = wallets.firstWhere((w) => w.id == walletId);
+      expect(wallet.name, 'Bank Jago');
+      expect(wallet.type, WalletType.bank);
+      expect(wallet.initialBalance, 500000);
+      expect(wallet.currentBalance, 500000);
+
+      // Update
+      await repo.updateWallet(
+        id: walletId,
+        name: 'Bank Jago Utama',
+        type: WalletType.bank,
+        icon: 'account_balance',
+        initialBalance: 600000,
+      );
+      wallets = await repo.getAllWallets();
+      wallet = wallets.firstWhere((w) => w.id == walletId);
+      expect(wallet.name, 'Bank Jago Utama');
+      expect(wallet.currentBalance, 600000);
+
+      // Check hasTransactions: belum ada
+      var hasTx = await repo.hasTransactionsForWallet(walletId);
+      expect(hasTx, isFalse);
+
+      // Tambah transaksi ke dompet ini
+      final categoryId = (await repo.getAllCategories()).first.id;
+      final txId = await repo.createTransaction(
+        kind: 'income',
+        amount: 100000,
+        categoryId: categoryId,
+        walletId: walletId,
+        occurredAt: DateTime.now(),
+      );
+      hasTx = await repo.hasTransactionsForWallet(walletId);
+      expect(hasTx, isTrue);
+
+      // Hapus transaksi lalu hapus dompet
+      await repo.deleteTransaction(txId);
+      final deleted = await repo.deleteWallet(walletId);
+      expect(deleted, isTrue);
+      wallets = await repo.getAllWallets();
+      expect(wallets.any((w) => w.id == walletId), isFalse);
+    });
+  });
+
+  group('category CRUD & hasTransactions', () {
+    test('membuat, memperbarui, cek transaksi, dan menghapus kategori kustom', () async {
+      final catId = await repo.createCategory(
+        name: 'Kopi & Nongkrong',
+        kind: TransactionKind.expense,
+        icon: 'local_cafe',
+      );
+
+      var categories = await repo.getAllCategories();
+      var category = categories.firstWhere((c) => c.id == catId);
+      expect(category.name, 'Kopi & Nongkrong');
+      expect(category.kind, TransactionKind.expense);
+      expect(category.isCustom, isTrue);
+
+      // Update
+      await repo.updateCategory(
+        id: catId,
+        name: 'Ngopi Santai',
+        kind: TransactionKind.expense,
+        icon: 'local_cafe',
+      );
+      categories = await repo.getAllCategories();
+      category = categories.firstWhere((c) => c.id == catId);
+      expect(category.name, 'Ngopi Santai');
+
+      // Check hasTransactions
+      var hasTx = await repo.hasTransactionsForCategory(catId);
+      expect(hasTx, isFalse);
+
+      final walletId = (await repo.getAllWallets()).first.id;
+      final txId = await repo.createTransaction(
+        kind: 'expense',
+        amount: 25000,
+        categoryId: catId,
+        walletId: walletId,
+        occurredAt: DateTime.now(),
+      );
+      hasTx = await repo.hasTransactionsForCategory(catId);
+      expect(hasTx, isTrue);
+
+      // Coba hapus kategori bawaan (isCustom = false), harus gagal
+      final defaultCatId = categories.firstWhere((c) => !c.isCustom).id;
+      final defaultDeleted = await repo.deleteCategory(defaultCatId);
+      expect(defaultDeleted, isFalse);
+
+      // Hapus transaksi lalu hapus kategori kustom
+      await repo.deleteTransaction(txId);
+      final customDeleted = await repo.deleteCategory(catId);
+      expect(customDeleted, isTrue);
+      categories = await repo.getAllCategories();
+      expect(categories.any((c) => c.id == catId), isFalse);
+    });
+  });
+
+  group('getMonthlySpendingTrend', () {
+    test('mengembalikan total pengeluaran per bulan untuk 6 bulan terakhir', () async {
+      final walletId = (await repo.getAllWallets()).first.id;
+      final categoryId = (await repo.getAllCategories()).first.id;
+
+      final now = DateTime.now();
+      // Bulan ini
+      await repo.createTransaction(
+        kind: 'expense',
+        amount: 150000,
+        categoryId: categoryId,
+        walletId: walletId,
+        occurredAt: DateTime(now.year, now.month, 5),
+      );
+      // Bulan lalu
+      final lastMonth = DateTime(now.year, now.month - 1, 10);
+      await repo.createTransaction(
+        kind: 'expense',
+        amount: 250000,
+        categoryId: categoryId,
+        walletId: walletId,
+        occurredAt: lastMonth,
+      );
+
+      final trends = await repo.getMonthlySpendingTrend(months: 6);
+      expect(trends, hasLength(6));
+
+      final thisMonthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
+      final lastMonthKey = '${lastMonth.year}-${lastMonth.month.toString().padLeft(2, '0')}';
+
+      expect(trends.firstWhere((t) => t.month == thisMonthKey).totalExpense, 150000);
+      expect(trends.firstWhere((t) => t.month == lastMonthKey).totalExpense, 250000);
     });
   });
 }

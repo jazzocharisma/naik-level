@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:naik_level/data/db/app_database.dart';
 import 'package:naik_level/data/repositories/xp_repository.dart';
+import 'package:naik_level/domain/clock.dart';
 import 'package:naik_level/domain/entities/budget.dart';
 import 'package:naik_level/domain/entities/money_category.dart';
 import 'package:naik_level/domain/entities/money_transaction.dart';
+import 'package:naik_level/domain/entities/monthly_spending.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/entities/wallet.dart';
 import 'package:naik_level/domain/entities/xp_source_type.dart';
@@ -28,6 +30,105 @@ class MoneyRepository {
           currentBalance: await _calculateWalletBalance(row.id),
         ),
     ];
+  }
+
+  /// Buat dompet baru (PRD F8-AC2).
+  Future<int> createWallet({
+    required String name,
+    required WalletType type,
+    required String icon,
+    int initialBalance = 0,
+  }) async {
+    return _db.into(_db.wallets).insert(
+          WalletsCompanion.insert(
+            name: name,
+            type: type.name,
+            icon: icon,
+            initialBalance: Value(initialBalance),
+          ),
+        );
+  }
+
+  /// Update dompet (PRD F8-AC2).
+  Future<void> updateWallet({
+    required int id,
+    required String name,
+    required WalletType type,
+    required String icon,
+    required int initialBalance,
+  }) async {
+    await (_db.update(_db.wallets)..where((w) => w.id.equals(id))).write(
+      WalletsCompanion(
+        name: Value(name),
+        type: Value(type.name),
+        icon: Value(icon),
+        initialBalance: Value(initialBalance),
+      ),
+    );
+  }
+
+  /// Hapus dompet (PRD F8-AC2).
+  Future<bool> deleteWallet(int id) async {
+    final count = await (_db.delete(_db.wallets)..where((w) => w.id.equals(id))).go();
+    return count > 0;
+  }
+
+  /// Buat kategori uang custom (PRD F8-AC3).
+  Future<int> createCategory({
+    required String name,
+    required TransactionKind kind,
+    required String icon,
+  }) async {
+    return _db.into(_db.moneyCategories).insert(
+          MoneyCategoriesCompanion.insert(
+            name: name,
+            kind: kind.name,
+            icon: icon,
+            isCustom: const Value(true),
+          ),
+        );
+  }
+
+  /// Update kategori uang custom (PRD F8-AC3).
+  Future<void> updateCategory({
+    required int id,
+    required String name,
+    required TransactionKind kind,
+    required String icon,
+  }) async {
+    await (_db.update(_db.moneyCategories)..where((c) => c.id.equals(id))).write(
+      MoneyCategoriesCompanion(
+        name: Value(name),
+        kind: Value(kind.name),
+        icon: Value(icon),
+      ),
+    );
+  }
+
+  /// Hapus kategori kustom (PRD F8-AC3). Kategori bawaan tidak boleh dihapus.
+  Future<bool> deleteCategory(int id) async {
+    final count = await (_db.delete(_db.moneyCategories)
+          ..where((c) => c.id.equals(id) & c.isCustom.equals(true)))
+        .go();
+    return count > 0;
+  }
+
+  /// Cek apakah ada transaksi yang menggunakan dompet ini.
+  Future<bool> hasTransactionsForWallet(int walletId) async {
+    final rows = await (_db.select(_db.transactions)
+          ..where((t) => t.walletId.equals(walletId) | t.toWalletId.equals(walletId))
+          ..limit(1))
+        .get();
+    return rows.isNotEmpty;
+  }
+
+  /// Cek apakah ada transaksi yang menggunakan kategori ini.
+  Future<bool> hasTransactionsForCategory(int categoryId) async {
+    final rows = await (_db.select(_db.transactions)
+          ..where((t) => t.categoryId.equals(categoryId))
+          ..limit(1))
+        .get();
+    return rows.isNotEmpty;
   }
 
   /// Saldo dompet = initialBalance + sum(income) - sum(expense) + sum(transfer in) - sum(transfer out).
@@ -131,6 +232,26 @@ class MoneyRepository {
       ..orderBy([(t) => OrderingTerm(expression: t.occurredAt, mode: OrderingMode.desc)]);
 
     return query.map((row) => _toDomainTransaction(row)).watch();
+  }
+
+  /// Dapatkan tren pengeluaran per bulan (N bulan terakhir).
+  Future<List<MonthlySpending>> getMonthlySpendingTrend({int months = 6, Clock? clock}) async {
+    final effectiveClock = clock ?? const SystemClock();
+    final rows = await _db.select(_db.transactions).get();
+    final totals = <String, int>{};
+    for (final tx in rows) {
+      if (tx.kind != 'expense') continue;
+      final m = '${tx.occurredAt.year}-${tx.occurredAt.month.toString().padLeft(2, '0')}';
+      totals[m] = (totals[m] ?? 0) + tx.amount;
+    }
+    final now = effectiveClock.now();
+    final result = <MonthlySpending>[];
+    for (var i = months - 1; i >= 0; i--) {
+      final d = DateTime(now.year, now.month - i, 1);
+      final key = '${d.year}-${d.month.toString().padLeft(2, '0')}';
+      result.add(MonthlySpending(month: key, totalExpense: totals[key] ?? 0));
+    }
+    return result;
   }
 
   /// Semua kategori uang.

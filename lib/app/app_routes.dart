@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const money = '/money';
   static const recap = '/recap';
   static const profile = '/profile';
+  static const settings = '/settings';
 }

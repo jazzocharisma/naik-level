@@ -33,8 +33,8 @@ void main() {
     await db.close();
   });
 
-  test('schemaVersion bernilai 6', () {
-    expect(db.schemaVersion, 6);
+  test('schemaVersion bernilai 7', () {
+    expect(db.schemaVersion, 7);
   });
 
   test('database baru berisi 6 stat, Level 1, 0 XP', () async {

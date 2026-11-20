@@ -94,6 +94,12 @@ class _ProfileBody extends ConsumerWidget {
           icon: Icons.emoji_events,
           onPressed: () => context.push(AppRoutes.achievements),
         ),
+        const SizedBox(height: 8),
+        PixelButton(
+          label: 'PENGATURAN',
+          icon: Icons.settings,
+          onPressed: () => context.push(AppRoutes.settings),
+        ),
       ],
     );
   }

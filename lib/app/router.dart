@@ -13,6 +13,7 @@ import 'package:naik_level/features/onboarding/onboarding_screen.dart';
 import 'package:naik_level/features/quests/quests_screen.dart';
 import 'package:naik_level/features/recap/recap_screen.dart';
 import 'package:naik_level/features/settings/profile_screen.dart';
+import 'package:naik_level/features/settings/settings_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
@@ -92,6 +93,10 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.profile,
                 builder: (context, state) => const ProfileScreen(),
+              ),
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsScreen(),
               ),
             ],
           ),

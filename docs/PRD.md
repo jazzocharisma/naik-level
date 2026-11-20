@@ -507,7 +507,7 @@ docs/                        # arsitektur, ADR, screenshot
 
 ### Minggu 7 — Polish & Sistem
 - [ ] Notifikasi (F13), pengaturan (F15), tema terang
-- [ ] Backup/restore JSON + CSV (F14) + test round-trip
+- [x] Backup/restore JSON + CSV (F14) + test round-trip
 - [ ] Audio & haptic (F16)
 - [ ] Optimasi performa, perbaikan bug dari pemakaian harian
 - [ ] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah

@@ -1,33 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
+import 'package:naik_level/features/home/streak_provider.dart';
+import 'package:naik_level/features/quests/quest_providers.dart';
 
-/// Ringkasan streak & quest hari ini (PRD F2-AC4).
-///
-/// Sistem streak (F9) dan quest (F6) dibangun di Minggu 4; sampai saat itu
-/// nilainya sah-sah saja 0 karena memang belum ada data.
-class StreakQuestRow extends StatelessWidget {
+/// Ringkasan streak & quest hari ini (PRD F2-AC4, F9-AC4).
+class StreakQuestRow extends ConsumerWidget {
   const StreakQuestRow({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Row(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final streakAsync = ref.watch(streakProvider);
+    final questsAsync = ref.watch(dailyQuestSummaryProvider);
+
+    final streakDays = streakAsync.value?.currentDays ?? 0;
+    final quests = questsAsync.value;
+
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: _SummaryTile(
             icon: Icons.local_fire_department,
             label: 'STREAK',
-            value: '0 hari',
+            value: '$streakDays hari',
             color: PixelColors.statDis,
           ),
         ),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Expanded(
           child: _SummaryTile(
             icon: Icons.flag,
             label: 'QUEST HARI INI',
-            value: '0/0',
+            value: '${quests?.done ?? 0}/${quests?.total ?? 0}',
             color: PixelColors.statInt,
           ),
         ),

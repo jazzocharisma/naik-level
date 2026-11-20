@@ -118,13 +118,9 @@ void main() {
     });
   });
 
-  group('QuestCalculator.disBonus', () {
-    test('10% dari reward, cap 15', () {
-      const calc = QuestCalculator();
-
-      expect(calc.disBonus(50), 5);
-      expect(calc.disBonus(30), 3);
-      expect(calc.disBonus(999), 15); // cap
+  group('QuestCalculator.disBonusXp', () {
+    test('flat +10 XP DIS untuk quest tepat waktu (PRD 7.5)', () {
+      expect(const QuestCalculator().disBonusXp, 10);
     });
   });
 }

@@ -95,6 +95,8 @@ void main() {
     expect(find.textContaining('Apprentice'), findsOneWidget);
     expect(find.text('250 / 1000 XP menuju level 6'), findsOneWidget);
     expect(find.byType(RadarChart), findsOneWidget);
+    expect(find.text('0 hari'), findsOneWidget);
+    expect(find.text('0/10'), findsOneWidget);
 
     await scrollToStats(tester);
 
@@ -153,6 +155,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('+45 XP'), findsNothing);
+    expect(find.text('1 hari'), findsOneWidget);
 
     await disposeWidgetTree(tester);
   });

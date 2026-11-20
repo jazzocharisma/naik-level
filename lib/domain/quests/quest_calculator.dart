@@ -1,3 +1,4 @@
+import 'package:naik_level/core/game_config.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/domain/entities/quest.dart';
 import 'package:naik_level/domain/streak_calculator.dart';
@@ -7,14 +8,8 @@ import 'package:naik_level/domain/streak_calculator.dart';
 class QuestCalculator {
   const QuestCalculator();
 
-  /// Bonus DIS bila quest selesai (PRD F6-AC3): 10% dari rewardXp, cap 15.
-  static const int disBonusPercent = 10;
-  static const int disBonusCap = 15;
-
-  /// Bendam DIS bila reward.
-  int disBonus(int rewardXp) {
-    return _clamp(rewardXp * disBonusPercent ~/ 100, 0, disBonusCap);
-  }
+  /// Bonus DIS untuk quest yang selesai tepat waktu (PRD 7.5): flat +10 XP.
+  int get disBonusXp => GameConfig.questDisBonusXp;
 
   /// Apakah quest "tangga" buat hari ini?
   ///
@@ -63,15 +58,5 @@ class QuestCalculator {
       return 0;
     }
     return steps.where((s) => s.done).length / steps.length;
-  }
-
-  static int _clamp(int value, int min, int max) {
-    if (value < min) {
-      return min;
-    }
-    if (value > max) {
-      return max;
-    }
-    return value;
   }
 }

@@ -124,3 +124,58 @@ class StreakState extends Table {
   IntColumn get unusedFreezes => integer().withDefault(const Constant(0))();
   IntColumn get lastFreezeWeek => integer().withDefault(const Constant(0))();
 }
+
+/// Pencapaian yang berhasil dibuka (PRD F7).
+class AchievementUnlocks extends Table {
+  TextColumn get achievementId => text()();
+  DateTimeColumn get unlockedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {achievementId};
+}
+
+/// Dompet / akun keuangan (PRD F8-AC2).
+@DataClassName('WalletRow')
+class Wallets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  TextColumn get type => text()(); // cash, bank, ewallet, savings
+  IntColumn get initialBalance => integer().withDefault(const Constant(0))();
+  TextColumn get icon => text()();
+}
+
+/// Kategori transaksi keuangan (PRD F8-AC3).
+@DataClassName('MoneyCategoryRow')
+class MoneyCategories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text().withLength(min: 1, max: 40)();
+  TextColumn get kind => text()(); // income, expense
+  TextColumn get icon => text()();
+  BoolColumn get isCustom => boolean().withDefault(const Constant(false))();
+}
+
+/// Ledger transaksi keuangan (PRD F8-AC1).
+@DataClassName('MoneyTransactionRow')
+class Transactions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get kind => text()(); // income, expense, transfer
+  IntColumn get amount => integer()();
+  IntColumn get categoryId => integer().references(MoneyCategories, #id)();
+  @ReferenceName('fromWallet')
+  IntColumn get walletId => integer().references(Wallets, #id)();
+  @ReferenceName('toWallet')
+  IntColumn get toWalletId => integer().nullable().references(Wallets, #id)();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+/// Budget bulanan per kategori pengeluaran (PRD F8-AC4).
+@DataClassName('BudgetRow')
+class Budgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get categoryId => integer().references(MoneyCategories, #id)();
+  TextColumn get month => text()(); // format yyyy-MM
+  IntColumn get limitAmount => integer()();
+}
+

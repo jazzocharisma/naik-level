@@ -30,156 +30,179 @@ class QuestTemplate {
 }
 
 /// Daftar template default — jamin minimal 15 (PRD F6-AC2).
-final List<QuestTemplate> defaultQuestTemplates = [
+///
+/// Rentang XP mengikuti PRD 7.5: Daily 20-50, Weekly 80-200, Main 300-1.000.
+const List<QuestTemplate> defaultQuestTemplates = [
   // --- Daily -----------------------------------------------------------------
-  const QuestTemplate(
-    id: 't1',
-    title: 'Jalan tanpa rencana',
+  QuestTemplate(
+    id: 'd1',
+    title: 'Jalan kaki 20 menit',
     questType: QuestType.daily,
     stat: StatKey.vit,
-    rewardXp: 45,
-    description: 'Garansi gerak — setiap hari ada aktivitas fisik kecil.',
+    rewardXp: 30,
+    description: 'Gerak ringan setiap hari, di mana pun.',
   ),
-  const QuestTemplate(
-    id: 't2',
-    title: 'Latihan sedikit',
+  QuestTemplate(
+    id: 'd2',
+    title: 'Latihan beban 30 menit',
     questType: QuestType.daily,
     stat: StatKey.str,
-    rewardXp: 60,
-  ),
-  const QuestTemplate(
-    id: 't3',
-    title: 'Fokus di lapangan',
-    questType: QuestType.daily,
-    stat: StatKey.intelligence,
-    rewardXp: 30,
-  ),
-  const QuestTemplate(
-    id: 't4',
-    title: 'Discipline momen',
-    questType: QuestType.daily,
-    stat: StatKey.vit,
-    rewardXp: 30,
-  ),
-  const QuestTemplate(
-    id: 't5',
-    title: 'Kursus hari ini',
-    questType: QuestType.daily,
-    stat: StatKey.intelligence,
-    rewardXp: 45,
-  ),
-  const QuestTemplate(
-    id: 't6',
-    title: 'Networking 5 bsn',
-    questType: QuestType.daily,
-    stat: StatKey.cha,
     rewardXp: 50,
   ),
-  const QuestTemplate(
-    id: 't7',
-    title: 'Rating bintang 5',
+  QuestTemplate(
+    id: 'd3',
+    title: 'Baca 20 halaman',
     questType: QuestType.daily,
-    stat: StatKey.cha,
+    stat: StatKey.intelligence,
     rewardXp: 40,
   ),
-  const QuestTemplate(
-    id: 't8',
-    title: 'Berpikir keras',
+  QuestTemplate(
+    id: 'd4',
+    title: 'Minum air 8 gelas',
     questType: QuestType.daily,
-    stat: StatKey.intelligence,
-    rewardXp: 50,
-  ),
-  const QuestTemplate(
-    id: 't9',
-    title: 'Refleksi kemarin',
-    questType: QuestType.daily,
-    stat: StatKey.wlt,
-    rewardXp: 10,
-  ),
-  const QuestTemplate(
-    id: 't10',
-    title: 'Ingat hal besar',
-    questType: QuestType.daily,
-    stat: StatKey.dis,
+    stat: StatKey.vit,
     rewardXp: 25,
   ),
-  // --- Weekly ----------------------------------------------------------------
-  const QuestTemplate(
-    id: 't11',
-    title: 'Konsisten gym',
-    questType: QuestType.weekly,
+  QuestTemplate(
+    id: 'd5',
+    title: 'Tidur minimal 7 jam',
+    questType: QuestType.daily,
     stat: StatKey.vit,
-    rewardXp: 200,
-    deadlineDaysFromNow: 7,
+    rewardXp: 30,
   ),
-  const QuestTemplate(
-    id: 't12',
-    title: 'Seratus kilo',
+  QuestTemplate(
+    id: 'd6',
+    title: 'Tulis jurnal singkat',
+    questType: QuestType.daily,
+    stat: StatKey.intelligence,
+    rewardXp: 25,
+  ),
+  QuestTemplate(
+    id: 'd7',
+    title: 'Hubungi satu teman',
+    questType: QuestType.daily,
+    stat: StatKey.cha,
+    rewardXp: 35,
+  ),
+  QuestTemplate(
+    id: 'd8',
+    title: 'Catat pengeluaran hari ini',
+    questType: QuestType.daily,
+    stat: StatKey.wlt,
+    rewardXp: 20,
+  ),
+  QuestTemplate(
+    id: 'd9',
+    title: 'Sesi fokus 25 menit',
+    questType: QuestType.daily,
+    stat: StatKey.intelligence,
+    rewardXp: 35,
+  ),
+  QuestTemplate(
+    id: 'd10',
+    title: 'Peregangan 10 menit',
+    questType: QuestType.daily,
+    stat: StatKey.vit,
+    rewardXp: 20,
+  ),
+  // --- Weekly ----------------------------------------------------------------
+  QuestTemplate(
+    id: 'w1',
+    title: 'Olahraga 3x minggu ini',
     questType: QuestType.weekly,
     stat: StatKey.str,
     rewardXp: 150,
     deadlineDaysFromNow: 7,
   ),
-  const QuestTemplate(
-    id: 't13',
-    title: 'Organisasi pekerjaan',
+  QuestTemplate(
+    id: 'w2',
+    title: 'Selesaikan satu buku',
     questType: QuestType.weekly,
-    stat: StatKey.dis,
-    rewardXp: 80,
+    stat: StatKey.intelligence,
+    rewardXp: 180,
+    deadlineDaysFromNow: 7,
+  ),
+  QuestTemplate(
+    id: 'w3',
+    title: 'Sisihkan tabungan mingguan',
+    questType: QuestType.weekly,
+    stat: StatKey.wlt,
+    rewardXp: 100,
+    deadlineDaysFromNow: 7,
+  ),
+  QuestTemplate(
+    id: 'w4',
+    title: 'Kenalan dengan 3 orang baru',
+    questType: QuestType.weekly,
+    stat: StatKey.cha,
+    rewardXp: 120,
     deadlineDaysFromNow: 7,
   ),
   // --- Main ------------------------------------------------------------------
-  const QuestTemplate(
+  QuestTemplate(
     id: 'm1',
-    title: 'Pindah ke daerah baru',
+    title: 'Turun 5 kg',
     questType: QuestType.main,
-    stat: StatKey.dis,
-    rewardXp: 400,
+    stat: StatKey.vit,
+    rewardXp: 600,
+    deadlineDaysFromNow: 90,
     steps: [
       QuestStep(
         index: 0,
-        title: 'Simpan paket ke rumah anak kandung',
+        title: 'Ukur berat awal dan tentukan target',
         done: false,
       ),
       QuestStep(
         index: 1,
-        title: 'Tandai rumah baru lewat Google Maps',
+        title: 'Olahraga 3x per minggu selama 8 minggu',
         done: false,
       ),
-      QuestStep(index: 2, title: 'Lebih suka tempat asal', done: false),
+      QuestStep(
+        index: 2,
+        title: 'Jaga pola makan selama 8 minggu',
+        done: false,
+      ),
+      QuestStep(index: 3, title: 'Timbang dan evaluasi hasil', done: false),
     ],
   ),
-  const QuestTemplate(
+  QuestTemplate(
     id: 'm2',
-    title: 'Combo penyimpan',
+    title: 'Dana darurat 6 bulan',
     questType: QuestType.main,
     stat: StatKey.wlt,
-    rewardXp: 500,
+    rewardXp: 800,
+    deadlineDaysFromNow: 365,
     steps: [
-      QuestStep(index: 0, title: 'Setor sisa gaji ke tabungan', done: false),
       QuestStep(
-        index: 1,
-        title: 'Tingkatkan tabungan minimal 2x lipat',
+        index: 0,
+        title: 'Hitung pengeluaran bulanan rata-rata',
         done: false,
       ),
-      QuestStep(index: 2, title: 'Hentikan akun makan jakan', done: false),
+      QuestStep(
+        index: 1,
+        title: 'Tentukan target 6 bulan pengeluaran',
+        done: false,
+      ),
+      QuestStep(
+        index: 2,
+        title: 'Sisihkan 20% penghasilan tiap bulan',
+        done: false,
+      ),
+      QuestStep(index: 3, title: 'Capai target dan tinjau ulang', done: false),
     ],
   ),
-  const QuestTemplate(
+  QuestTemplate(
     id: 'm3',
-    title: 'Pereka',
+    title: 'Sertifikasi keahlian',
     questType: QuestType.main,
     stat: StatKey.intelligence,
-    rewardXp: 350,
+    rewardXp: 700,
+    deadlineDaysFromNow: 180,
     steps: [
-      QuestStep(index: 0, title: 'Pilih kelas public sehat', done: false),
-      QuestStep(
-        index: 1,
-        title: 'Lakukan minimal tutorial pekerjaan',
-        done: false,
-      ),
-      QuestStep(index: 2, title: 'Temui satu orang pikat baru', done: false),
-      QuestStep(index: 3, title: 'Judul paper jumlah 5 kata', done: false),
+      QuestStep(index: 0, title: 'Pilih sertifikasi yang relevan', done: false),
+      QuestStep(index: 1, title: 'Susun jadwal belajar', done: false),
+      QuestStep(index: 2, title: 'Selesaikan materi dan latihan', done: false),
+      QuestStep(index: 3, title: 'Ikuti ujian sertifikasi', done: false),
     ],
   ),
 ];

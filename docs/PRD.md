@@ -129,10 +129,10 @@ Aturan lengkap di **bagian 7**.
 - **AC2:** Buat quest sendiri (judul, stat terkait, XP reward, tipe, deadline opsional) atau pilih dari template (min. 15 template).
 - **AC3:** Menyelesaikan quest memberi XP ke stat terkait ditambah bonus DIS.
 - **AC4:** Main quest punya checklist sub-langkah dan progress persentase.
-- **AC5:** Quest harian bisa diatur berulang (misalnya setiap hari / hari kerja saja).
+- **AC5:** Quest harian bisa diatur berulang (misalnya setiap hari / hari kerja saja). ⚠️ *Sebagian — saat ini selalu berulang tiap hari; opsi "hari kerja saja" belum ada.*
 - **AC6:** Quest yang melewati deadline ditandai "gagal" tanpa penalti XP (hanya memengaruhi statistik rekap).
 
-*Catatan F6: domain di `quest_calculator`/`quest_templates`/`quest_repository`; complete → `XpRepository.award(quest.stat, rewardXp)` + `XpRepository.award(DIS, disBonus)`. Siap dicolokkan ke UI (Home F5+).*
+*Catatan F6: domain di `quest_calculator`/`quest_templates`/`quest_repository`; complete → `XpRepository.award(quest.stat, rewardXp)` + `XpRepository.award(DIS, 10)` (flat, PRD 7.5), hanya bila tepat waktu, semua substep Main selesai, dan maks. 5 quest ber-XP/hari. Kartu Home sudah menampilkan streak & quest harian nyata; halaman Quests masih placeholder.*
 
 ### F7. Achievement & Badge
 **User story:** Sebagai pengguna, saya ingin membuka pencapaian agar merasa dihargai.

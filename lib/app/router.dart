@@ -4,6 +4,7 @@ import 'package:naik_level/app/app_routes.dart';
 import 'package:naik_level/app/providers.dart';
 import 'package:naik_level/app/shell_scaffold.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
+import 'package:naik_level/features/achievements/achievements_screen.dart';
 import 'package:naik_level/features/activity/activity_history_screen.dart';
 import 'package:naik_level/features/home/home_screen.dart';
 import 'package:naik_level/features/home/stat_detail_screen.dart';
@@ -39,11 +40,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ActivityHistoryScreen(),
       ),
       GoRoute(
-        path: AppRoutes.stat,
-        builder: (context, state) {
-          final stat = state.extra as StatKey?;
-          return StatDetailScreen(stat: stat ?? StatKey.str);
-        },
+        path: AppRoutes.achievements,
+        builder: (context, state) => const AchievementsScreen(),
       ),
       GoRoute(
         path: AppRoutes.stat,

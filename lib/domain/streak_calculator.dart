@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:naik_level/core/game_config.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/domain/entities/streak.dart';
 
@@ -11,11 +12,7 @@ class StreakCalculator {
   const StreakCalculator();
 
   /// Jatah freeze maksimal yang bisa ditabung (PRD F9-AC2).
-  static const int maxUnusedFreezes = 2;
-
-  /// Bonus streak: +5% per 7 hari streak, maks. +25%.
-  static const int bonusPercentPer7 = 5;
-  static const int bonusPercentCap = 25;
+  static const int maxUnusedFreezes = GameConfig.maxStreakFreezes;
 
   static final _epoch = DateTime.utc(1970, 1, 1);
 
@@ -92,7 +89,10 @@ class StreakCalculator {
     if (currentDays <= 0) {
       return 0;
     }
-    return math.min(currentDays ~/ 7 * bonusPercentPer7, bonusPercentCap);
+    final steps = currentDays ~/ GameConfig.streakDaysPerStep;
+    final percent = (steps * GameConfig.streakBonusPerStep * 100).round();
+    final cap = (GameConfig.maxStreakBonus * 100).round();
+    return math.min(percent, cap);
   }
 
   /// Bonus XP dihitung dari [baseXp] (XP dari aktivitas terakhir/aktif).

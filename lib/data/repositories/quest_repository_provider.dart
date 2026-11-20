@@ -13,7 +13,7 @@ final questRepositoryProvider = Provider<QuestRepository>((ref) {
   );
 });
 
-/// Daftar quests (PRD F6).
+/// Daftar quests (PRD F6) — snapshot, tidak reaktif vs perubahan `doneOn`.
 final questProvider = FutureProvider<List<Quest>>((ref) {
   return ref.watch(questRepositoryProvider).getQuests();
 });

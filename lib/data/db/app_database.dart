@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:naik_level/data/db/tables.dart';
 import 'package:naik_level/domain/default_activity_categories.dart';
+import 'package:naik_level/domain/default_money_categories.dart';
 import 'package:naik_level/domain/entities/stat_key.dart';
 import 'package:naik_level/domain/quests/quest_templates.dart';
 
@@ -18,6 +19,11 @@ part 'app_database.g.dart';
     StreakState,
     Quests,
     QuestSteps,
+    AchievementUnlocks,
+    Wallets,
+    MoneyCategories,
+    Transactions,
+    Budgets,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -32,8 +38,10 @@ class AppDatabase extends _$AppDatabase {
   /// v2: kategori & log aktivitas (F4).
   /// v3: streak state (F9).
   /// v4: quests + quest steps (F6).
+  /// v5: achievement unlocks (F7).
+  /// v6: wallets, money_categories, transactions, budgets (F8).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -51,6 +59,8 @@ class AppDatabase extends _$AppDatabase {
       await into(streakState).insert(StreakStateCompanion.insert());
       // Template quest bawaan (PRD F6-AC2).
       await _seedDefaultQuests();
+      // Default wallet & money categories
+      await _seedDefaultMoneyData();
     },
     onUpgrade: (m, from, to) async {
       if (from < 2) {
@@ -67,11 +77,50 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(questSteps);
         await _seedDefaultQuests();
       }
+      if (from < 5) {
+        await m.createTable(achievementUnlocks);
+      }
+      if (from < 6) {
+        await m.createTable(wallets);
+        await m.createTable(moneyCategories);
+        await m.createTable(transactions);
+        await m.createTable(budgets);
+        await _seedDefaultMoneyData();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _seedDefaultMoneyData() async {
+    final walletCount = await wallets.count().getSingle();
+    if (walletCount == 0) {
+      // Default wallet: Dompet Utama (Tunai)
+      await into(wallets).insert(
+        WalletsCompanion.insert(
+          name: 'Dompet Utama',
+          type: 'cash',
+          icon: 'account_balance_wallet',
+          initialBalance: const Value(0),
+        ),
+      );
+    }
+
+    final catCount = await moneyCategories.count().getSingle();
+    if (catCount == 0) {
+      await batch((b) {
+        b.insertAll(moneyCategories, [
+          for (final c in defaultMoneyCategories)
+            MoneyCategoriesCompanion.insert(
+              name: c.name,
+              kind: c.kind.name,
+              icon: c.icon,
+            ),
+        ]);
+      });
+    }
+  }
 
   /// Kategori bawaan hanya diisi bila tabel masih kosong, sehingga aman
   /// dipanggil pada database baru maupun hasil migrasi.

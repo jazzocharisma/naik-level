@@ -124,6 +124,20 @@ class XpRepository {
     return _sum(query);
   }
 
+  /// Jumlah quest berbeda yang sudah ber-XP pada [day] (PRD 7.5: maks. 5/hari).
+  ///
+  /// Satu quest menghasilkan dua event (stat terkait + DIS), jadi hitung
+  /// `source_id` yang unik.
+  Future<int> questCompletionsOn(DateTime day) async {
+    final query = _db.selectOnly(_db.xpEvents, distinct: true)
+      ..addColumns([_db.xpEvents.sourceId])
+      ..where(_db.xpEvents.sourceType.equals(XpSourceType.quest.code))
+      ..where(_db.xpEvents.occurredOn.equals(localDateKey(day)));
+
+    final rows = await query.get();
+    return rows.length;
+  }
+
   /// Mencatat satu perubahan XP dan memperbarui cache.
   ///
   /// [occurredAt] boleh diisi untuk aktivitas hari sebelumnya (PRD F4-AC6);

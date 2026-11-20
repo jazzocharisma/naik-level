@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:naik_level/app/app_routes.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/utils/date_utils.dart';
 import 'package:naik_level/core/widgets/pixel_avatar.dart';
@@ -85,6 +87,12 @@ class _ProfileBody extends ConsumerWidget {
           label: 'EDIT KARAKTER',
           icon: Icons.edit,
           onPressed: () => unawaited(_openEditor(context, ref)),
+        ),
+        const SizedBox(height: 12),
+        PixelButton(
+          label: 'PENCAPAIAN',
+          icon: Icons.emoji_events,
+          onPressed: () => context.push(AppRoutes.achievements),
         ),
       ],
     );

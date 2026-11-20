@@ -20,6 +20,7 @@ import 'package:naik_level/domain/entities/activity_log.dart';
 import 'package:naik_level/domain/entities/activity_log_result.dart';
 import 'package:naik_level/domain/entities/activity_xp_preview.dart';
 import 'package:naik_level/domain/entities/difficulty.dart';
+import 'package:naik_level/features/achievements/achievement_providers.dart';
 
 /// Membuka form catat aktivitas. Mengembalikan hasil yang tersimpan, atau null
 /// bila pengguna menutup sheet.
@@ -226,7 +227,14 @@ class _ActivityLogSheetState extends ConsumerState<ActivityLogSheet> {
           loggedAt: _loggedAt,
         );
         if (mounted) {
-          Navigator.of(context).pop(result);
+          // Evaluasi achievement setelah aktivitas berhasil dicatat
+          await ref
+              .read(achievementNotifierProvider.notifier)
+              .evaluateAndUnlock(context: context);
+          
+          if (mounted) {
+            Navigator.of(context).pop(result);
+          }
         }
       }
     } on Object catch (error) {

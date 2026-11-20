@@ -17,4 +17,19 @@ void main() {
     expect(mains, isNotEmpty);
     expect(mains.every((t) => t.steps.isNotEmpty), isTrue);
   });
+
+  test('reward XP mengikuti rentang PRD 7.5', () {
+    for (final template in defaultQuestTemplates) {
+      final (min, max) = switch (template.questType) {
+        QuestType.daily => (20, 50),
+        QuestType.weekly => (80, 200),
+        QuestType.main => (300, 1000),
+      };
+      expect(
+        template.rewardXp,
+        inInclusiveRange(min, max),
+        reason: '${template.id} (${template.questType.name})',
+      );
+    }
+  });
 }

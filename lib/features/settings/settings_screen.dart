@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -6,6 +7,8 @@ import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
 import 'package:naik_level/core/widgets/pixel_panel.dart';
 import 'package:naik_level/data/repositories/backup_repository_provider.dart';
+import 'package:naik_level/domain/entities/app_settings.dart';
+import 'package:naik_level/features/settings/settings_providers.dart';
 
 /// Layar Pengaturan (PRD F15).
 class SettingsScreen extends ConsumerWidget {
@@ -192,75 +195,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const PixelPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tema',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: PixelColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.dark_mode, color: PixelColors.textMuted),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Dark (Default)',
-                        style: TextStyle(color: PixelColors.textPrimary),
-                      ),
-                    ),
-                    Icon(Icons.check, color: PixelColors.gold),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Tema terang: menyusul (Minggu 7).',
-                  style: TextStyle(fontSize: 10, color: PixelColors.textMuted),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          const PixelPanel(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Notifikasi',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: PixelColors.textPrimary,
-                  ),
-                ),
-                SizedBox(height: 12),
-                Row(
-                  children: [
-                    Icon(Icons.notifications_active,
-                        color: PixelColors.textMuted),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Aktif (placeholder)',
-                        style: TextStyle(color: PixelColors.textPrimary),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'Pengingat harian & alarm quest: menyusul (Minggu 7).',
-                  style: TextStyle(fontSize: 10, color: PixelColors.textMuted),
-                ),
-              ],
-            ),
-          ),
+          const _SettingsTogglesPanel(),
           const SizedBox(height: 16),
           PixelPanel(
             child: Column(
@@ -286,6 +221,84 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SettingsTogglesPanel extends ConsumerWidget {
+  const _SettingsTogglesPanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settingsAsync = ref.watch(appSettingsProvider);
+    final settings = settingsAsync.asData?.value ?? const AppSettings();
+    final repo = ref.read(settingsRepositoryProvider);
+
+    return PixelPanel(
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tampilan & Feedback',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: PixelColors.textPrimary,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SwitchListTile(
+            title: const Text('Tema Gelap', style: TextStyle(color: PixelColors.textPrimary)),
+            value: settings.themeMode == AppThemeMode.dark,
+            onChanged: (v) => repo.setThemeMode(v ? AppThemeMode.dark : AppThemeMode.light),
+          ),
+          SwitchListTile(
+            title: const Text('Suara', style: TextStyle(color: PixelColors.textPrimary)),
+            value: settings.soundEnabled,
+            onChanged: repo.setSoundEnabled,
+          ),
+          SwitchListTile(
+            title: const Text('Haptic', style: TextStyle(color: PixelColors.textPrimary)),
+            value: settings.hapticEnabled,
+            onChanged: repo.setHapticEnabled,
+          ),
+          SwitchListTile(
+            title: const Text('Notifikasi', style: TextStyle(color: PixelColors.textPrimary)),
+            value: settings.notificationsEnabled,
+            onChanged: repo.setNotificationsEnabled,
+          ),
+          Material(
+            color: Colors.transparent,
+            child: ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Waktu Pengingat', style: TextStyle(color: PixelColors.textPrimary)),
+            subtitle: Text(settings.reminderTime, style: const TextStyle(color: PixelColors.textMuted)),
+            trailing: const Icon(Icons.schedule, color: PixelColors.textMuted),
+            onTap: () async {
+              final now = TimeOfDay.now();
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: now,
+                builder: (context, child) {
+                  return Theme(
+                    data: ThemeData.dark(),
+                    child: child!,
+                  );
+                },
+              );
+              if (picked != null) {
+                final hh = picked.hour.toString().padLeft(2, '0');
+                final mm = picked.minute.toString().padLeft(2, '0');
+                unawaited(repo.setReminderTime('$hh:$mm'));
+              }
+            },
+          ),
+          ),
+        ],
+        ),
       ),
     );
   }

@@ -6,23 +6,35 @@ abstract final class PixelFonts {
   static const body = 'PixelifySans';
 }
 
-ThemeData buildPixelTheme() {
-  const colorScheme = ColorScheme.dark(
-    primary: PixelColors.gold,
-    onPrimary: PixelColors.background,
-    secondary: PixelColors.green,
-    onSecondary: PixelColors.background,
-    tertiary: PixelColors.purple,
-    error: PixelColors.red,
-    surface: PixelColors.surface,
-    onSurface: PixelColors.textPrimary,
-    outline: PixelColors.border,
-  );
+ThemeData buildPixelTheme({bool isDark = true}) {
+  final colorScheme = isDark
+      ? const ColorScheme.dark(
+          primary: PixelColors.gold,
+          onPrimary: PixelColors.background,
+          secondary: PixelColors.green,
+          onSecondary: PixelColors.background,
+          tertiary: PixelColors.purple,
+          error: PixelColors.red,
+          surface: PixelColors.surface,
+          onSurface: PixelColors.textPrimary,
+          outline: PixelColors.border,
+        )
+      : const ColorScheme.light(
+          primary: PixelColors.gold,
+          onPrimary: PixelColors.background,
+          secondary: PixelColors.green,
+          onSecondary: PixelColors.background,
+          tertiary: PixelColors.purple,
+          error: PixelColors.red,
+          surface: Color(0xFFE8E0F0),
+          onSurface: Color(0xFF1A1423),
+          outline: PixelColors.border,
+        );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: colorScheme,
-    scaffoldBackgroundColor: PixelColors.background,
+    scaffoldBackgroundColor: isDark ? PixelColors.background : const Color(0xFFE8E0F0),
     fontFamily: PixelFonts.body,
     textTheme: _textTheme(),
     appBarTheme: const AppBarTheme(

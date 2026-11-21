@@ -506,11 +506,11 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Rilis v0.4.0
 
 ### Minggu 7 — Polish & Sistem
-- [ ] Notifikasi (F13), pengaturan (F15), tema terang
+- [x] Notifikasi (F13), pengaturan (F15), tema terang
 - [x] Backup/restore JSON + CSV (F14) + test round-trip
-- [ ] Audio & haptic (F16)
-- [ ] Optimasi performa, perbaikan bug dari pemakaian harian
-- [ ] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah
+- [x] Audio & haptic (F16)
+- [x] Optimasi performa, perbaikan bug dari pemakaian harian
+- [x] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah
 
 ### Minggu 8 — Finalisasi
 - [ ] Coverage ≥ 80% domain, integration test utama

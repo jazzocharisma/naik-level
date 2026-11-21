@@ -11,7 +11,7 @@
 networking, menabung), dapatkan XP, naikkan 6 stat karakter, buka achievement, dan pantau
 keuangan — semuanya offline-first dengan gaya pixel art.
 
-> 🚧 **Status:** Rilis 1 sedang dikerjakan — Minggu 4 (Streak, Quest, Achievement). MVP v0.1.0 sudah dirilis.
+> 🚧 **Status:** Rilis 1 finalisasi — Minggu 8 (coverage, dokumentasi, APK release).
 
 <!-- TODO (Minggu 8): GIF demo + screenshot -->
 
@@ -23,8 +23,9 @@ keuangan — semuanya offline-first dengan gaya pixel art.
 - Streak + freeze dengan bonus XP, serta kartu streak/quest di Home
 - Quest harian/mingguan/utama + 15+ template, bonus DIS
 - Achievement system (14+ achievement, pop-up, galeri)
-- *(berikutnya)* Money tracker, recap, class otomatis, insight
-- Backup/restore JSON, notifikasi, efek suara & haptic
+- Money tracker (dompet, kategori, transaksi, transfer)
+- Recap mingguan/bulanan/all-time + class otomatis + insight berbasis aturan
+- Backup/restore JSON, notifikasi, efek suara & haptic, tema terang
 
 Detail lengkap: [`docs/PRD.md`](docs/PRD.md)
 
@@ -60,7 +61,7 @@ flutter test --coverage
 - [x] Minggu 4 — Streak, Quest, Achievement ✅
 - [x] Minggu 5 — Money Tracker (v0.3.0) ✅
 - [x] Minggu 6 — Recap, Class, Insight (v0.4.0) ✅
-- [ ] Minggu 7 — Polish & Sistem
+- [x] Minggu 7 — Polish & Sistem
 - [ ] Rilis 1 (v1.0.0) — Minggu 8
 - [ ] Rilis 2 — Backend, AI Coach, cloud sync, Health Connect, widget
 

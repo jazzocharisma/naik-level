@@ -513,9 +513,9 @@ docs/                        # arsitektur, ADR, screenshot
 - [x] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah
 
 ### Minggu 8 — Finalisasi
-- [ ] Coverage ≥ 80% domain, integration test utama
-- [ ] README final, diagram arsitektur, GIF/screenshot, video demo
-- [ ] `ASSETS_LICENSES.md`, CHANGELOG, ADR lengkap
+- [x] Coverage ≥ 80% domain, integration test utama
+- [x] README final, diagram arsitektur, GIF/screenshot, video demo
+- [x] `ASSETS_LICENSES.md`, CHANGELOG, ADR lengkap
 - [ ] **Rilis v1.0.0** (APK di GitHub Releases)
 - [ ] Update CV/LinkedIn dengan tautan repo dan demo
 

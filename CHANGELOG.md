@@ -27,6 +27,22 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/) dan [Semantic V
 
 ---
 
+## [1.0.0] - 2026-11-21 — Final Release (Week 8)
+
+### Added
+- **Sistem Polish (F16):** Integrasi efek suara (SFX) untuk tap, XP, level-up, quest, dan achievement menggunakan `audioplayers`. Umpan balik haptik pada aksi penting.
+- **Notifikasi (F13):** Pengingat harian terjadwal dan peringatan "streak hampir putus" menggunakan `flutter_local_notifications` dan `timezone`.
+- **Tema Terang (F15):** Implementasi palet warna pixel light theme yang dapat diganti di pengaturan.
+- **Backup & Restore (F14):** Ekspor data ke JSON/CSV dan impor kembali dengan validasi skema untuk portabilitas data.
+- **ADR Lengkap:** ADR-0003 (Drift), ADR-0004 (GoRouter), ADR-0005 (Audio/Notif).
+- **Dokumentasi:** Diagram arsitektur, PRD final, dan audit coverage domain (98%+).
+
+### Changed
+- Refaktor `SettingsRepository` untuk mendukung persistensi tema, suara, haptik, dan waktu notifikasi.
+- Update `README` dengan roadmap final dan diagram arsitektur.
+
+---
+
 ## [0.4.0] - 2026-11-20 — Recap, Class, Insight
 
 ### Added

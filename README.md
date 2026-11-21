@@ -37,7 +37,17 @@ Flutter · Dart 3 · Riverpod · Drift (SQLite) · go_router · fl_chart
 
 Feature-first + Clean Architecture ringan. Folder `lib/domain/` berisi logika murni
 (tanpa Flutter) sehingga seluruh aturan game bisa di-unit-test.
-Lihat [`docs/adr/`](docs/adr/) untuk catatan keputusan teknis.
+Lihat [`docs/architecture.md`](docs/architecture.md) untuk diagram detail dan [`docs/adr/`](docs/adr/) untuk catatan keputusan teknis.
+
+```mermaid
+graph LR
+    UI[UI/Widgets] --> Prov[Providers]
+    Prov --> Domain[Domain/Logic]
+    Prov --> Repo[Repositories]
+    Repo --> DB[(Drift/SQLite)]
+    Repo --> Domain
+```
+
 
 ## Menjalankan
 

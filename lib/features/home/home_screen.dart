@@ -16,6 +16,7 @@ import 'package:naik_level/features/home/widgets/hero_card.dart';
 import 'package:naik_level/features/home/widgets/stat_list_card.dart';
 import 'package:naik_level/features/home/widgets/stats_radar_card.dart';
 import 'package:naik_level/features/home/widgets/streak_quest_row.dart';
+import 'package:naik_level/features/home/widgets/weekly_challenge_card.dart';
 import 'package:naik_level/features/insights/insight_providers.dart';
 import 'package:naik_level/features/insights/widgets/insight_card.dart';
 
@@ -144,6 +145,8 @@ class HomeScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 16),
               const StreakQuestRow(),
+              const SizedBox(height: 16),
+              const WeeklyChallengeCard(),
               if (status.hasValue) ...[
                 const SizedBox(height: 16),
                 StatsRadarCard(stats: status.requireValue.stats),

@@ -7,7 +7,8 @@ enum XpSourceType {
   achievement('achievement'),
   finance('finance'),
   financeSavings('finance_savings'),
-  streak('streak');
+  streak('streak'),
+  weeklyChallenge('weekly_challenge');
 
   const XpSourceType(this.code);
 
@@ -16,6 +17,7 @@ enum XpSourceType {
   static XpSourceType fromCode(String code) =>
       XpSourceType.values.firstWhere((type) => type.code == code);
 
-  /// XP quest tidak terkena daily cap (PRD 7.5).
-  bool get countsTowardsDailyCap => this != XpSourceType.quest;
+  /// Quest dan bonus weekly challenge tidak terkena daily cap.
+  bool get countsTowardsDailyCap =>
+      this != XpSourceType.quest && this != XpSourceType.weeklyChallenge;
 }

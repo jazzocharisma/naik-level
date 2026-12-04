@@ -49,4 +49,8 @@ abstract final class GameConfig {
   static const int wealthXpUnderBudget = 100; // akhir bulan
   static const int wealthXpSavingsMax = 80; // maks per tabungan/hari
   static const int wealthXpSavingsDivisor = 25000; // nominal / divisor = XP
+
+  // Weekly Challenge (Rilis 1.1 feature)
+  static const int defaultWeeklyTargetXp = 500;
+  static const double weeklyCompletionBonusMultiplier = 0.2; // 20% bonus
 }

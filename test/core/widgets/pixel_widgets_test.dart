@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:naik_level/core/theme/pixel_theme.dart';
 import 'package:naik_level/core/widgets/pixel_button.dart';
@@ -84,6 +84,24 @@ void main() {
 
       expect(countKey(tester, 'pixel-segment-filled'), 10);
       expect(countKey(tester, 'pixel-segment-empty'), 0);
+    });
+
+    testWidgets('animate mengisi segmen secara bertahap', (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          const SizedBox(
+            width: 200,
+            child: PixelProgressBar(value: 1, animate: true),
+          ),
+        ),
+      );
+
+      // Frame pertama masih di awal animasi.
+      expect(countKey(tester, 'pixel-segment-filled'), 0);
+
+      await tester.pumpAndSettle();
+
+      expect(countKey(tester, 'pixel-segment-filled'), 10);
     });
   });
 }

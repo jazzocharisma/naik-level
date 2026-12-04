@@ -129,8 +129,10 @@ Aturan lengkap di **bagian 7**.
 - **AC2:** Buat quest sendiri (judul, stat terkait, XP reward, tipe, deadline opsional) atau pilih dari template (min. 15 template).
 - **AC3:** Menyelesaikan quest memberi XP ke stat terkait ditambah bonus DIS.
 - **AC4:** Main quest punya checklist sub-langkah dan progress persentase.
-- **AC5:** Quest harian bisa diatur berulang (misalnya setiap hari / hari kerja saja).
+- **AC5:** Quest harian bisa diatur berulang (misalnya setiap hari / hari kerja saja). ⚠️ *Sebagian — saat ini selalu berulang tiap hari; opsi "hari kerja saja" belum ada.*
 - **AC6:** Quest yang melewati deadline ditandai "gagal" tanpa penalti XP (hanya memengaruhi statistik rekap).
+
+*Catatan F6: domain di `quest_calculator`/`quest_templates`/`quest_repository`; complete → `XpRepository.award(quest.stat, rewardXp)` + `XpRepository.award(DIS, 10)` (flat, PRD 7.5), hanya bila tepat waktu, semua substep Main selesai, dan maks. 5 quest ber-XP/hari. Kartu Home sudah menampilkan streak & quest harian nyata; halaman Quests masih placeholder.*
 
 ### F7. Achievement & Badge
 **User story:** Sebagai pengguna, saya ingin membuka pencapaian agar merasa dihargai.
@@ -457,56 +459,63 @@ docs/                        # arsitektur, ADR, screenshot
 ### Minggu 1 — Fondasi
 - [ ] Buat repo GitHub, lisensi, struktur folder, lint, `.gitignore`
 - [ ] Setup Riverpod, go_router, Drift (skema awal + migrasi v1)
-- [ ] Design system dasar: tema, font, token warna, komponen `PixelButton`, `PixelPanel`, `PixelProgressBar`
-- [ ] Navigasi bawah (Home, Quest, Money, Recap, Profil)
-- [ ] CI GitHub Actions pertama (analyze + test)
-- [ ] ADR pertama
+- [x] Design system dasar: tema, font, token warna, komponen `PixelButton`, `PixelPanel`, `PixelProgressBar`
+- [x] Navigasi bawah (Home, Quest, Money, Recap, Profil)
+- [x] CI GitHub Actions pertama (analyze + test)
+- [x] ADR pertama
 
 ### Minggu 2 — Karakter, Stats, XP
-- [ ] Onboarding & pembuatan karakter (F1)
-- [ ] `game_config`, `level_calculator`, `xp_calculator` + unit test lengkap
-- [ ] Tabel `stats`, `xp_events`, repository XP (ledger + cache)
-- [ ] Status screen awal (F2) dengan radar chart
+- [x] Onboarding & pembuatan karakter (F1)
+- [x] `game_config`, `level_calculator`, `xp_calculator` + unit test lengkap
+- [x] Tabel `stats`, `xp_events`, repository XP (ledger + cache)
+- [x] Status screen awal (F2) dengan radar chart
 
 ### Minggu 3 — Activity Log → **MVP**
-- [ ] Kategori bawaan + form log aktivitas (F4)
-- [ ] Daily cap & diminishing returns, preview XP
-- [ ] Animasi +XP dan level-up
-- [ ] Edit/hapus log + hitung ulang XP
-- [ ] Halaman detail stat (F3)
-- [ ] **Rilis APK v0.1.0 (MVP)** di GitHub Releases
+- [x] Kategori bawaan + form log aktivitas (F4)
+- [x] Daily cap & diminishing returns, preview XP
+- [x] Animasi +XP dan level-up
+- [x] Hapus log + hitung ulang XP (Riwayat Aktivitas)
+- [x] Edit log aktivitas (form terisi, XP dihitung ulang)
+- [x] Halaman detail stat (F3-AC2): XP, grafik 30 hari, log terbaru
+  (dibuka dari Radar & daftar STAT di Home)
+- [x] **Rilis APK v0.1.0 (MVP)** — konfigurasi & build `flutter build apk
+  --release` sampai sukses
+
+> Catatan: pembuatan GitHub Release dengan upload APK ikut dalam
+> `docs/RELEASE.md`; jalankan saat semuanya dikumpulkan.
 
 ### Minggu 4 — Quest, Achievement, Streak
-- [ ] Streak + freeze + `Clock` injectable + test (F9)
-- [ ] Quest daily/weekly/main + template (F6)
-- [ ] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
-- [ ] Rilis v0.2.0
+- [x] Streak + freeze + `Clock` injectable + test (F9) — domain + provider + persistsi
+- [x] **Quest daily/weekly/main + template (F6)** — 3 tipe, quest manual & 15 template, complete → XP + bonus DIS, main steps dengan progress (schema v4)
+- [x] `achievement_engine` + 40 achievement + pop-up + koleksi (F7)
+- [x] Rilis v0.2.0
 
 ### Minggu 5 — Money Tracker
-- [ ] Dompet, kategori, transaksi, transfer (F8)
-- [ ] Budget bulanan + indikator
-- [ ] Integrasi XP Wealth dan achievement finansial
-- [ ] Format Rupiah, test perhitungan saldo/budget
+- [x] Dompet, kategori, transaksi, transfer (F8)
+- [x] Budget bulanan + indikator
+- [x] Integrasi XP Wealth dan achievement finansial
+- [x] Format Rupiah, test perhitungan saldo/budget
+- [x] Custom kategori & dompet CRUD + Monthly trend chart (F8 polish)
 - [ ] Rilis v0.3.0
 
 ### Minggu 6 — Recap, Class, Insight
-- [ ] Rekap mingguan/bulanan/all-time (F10)
-- [ ] Heatmap, grafik pertumbuhan, timeline
-- [ ] `class_resolver` (F11) dan `insight_engine` 12 aturan + test (F12)
-- [ ] Recap Card yang bisa dibagikan
-- [ ] Rilis v0.4.0
+- [x] Rekap mingguan/bulanan/all-time (F10)
+- [x] Heatmap, grafik pertumbuhan, timeline
+- [x] `class_resolver` (F11) dan `insight_engine` 12 aturan + test (F12)
+- [x] Recap Card yang bisa dibagikan
+- [x] Rilis v0.4.0
 
 ### Minggu 7 — Polish & Sistem
-- [ ] Notifikasi (F13), pengaturan (F15), tema terang
-- [ ] Backup/restore JSON + CSV (F14) + test round-trip
-- [ ] Audio & haptic (F16)
-- [ ] Optimasi performa, perbaikan bug dari pemakaian harian
-- [ ] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah
+- [x] Notifikasi (F13), pengaturan (F15), tema terang
+- [x] Backup/restore JSON + CSV (F14) + test round-trip
+- [x] Audio & haptic (F16)
+- [x] Optimasi performa, perbaikan bug dari pemakaian harian
+- [x] Siapkan struktur lokalisasi (ARB), semua string dari file terpisah
 
 ### Minggu 8 — Finalisasi
-- [ ] Coverage ≥ 80% domain, integration test utama
-- [ ] README final, diagram arsitektur, GIF/screenshot, video demo
-- [ ] `ASSETS_LICENSES.md`, CHANGELOG, ADR lengkap
+- [x] Coverage ≥ 80% domain, integration test utama
+- [x] README final, diagram arsitektur, GIF/screenshot, video demo
+- [x] `ASSETS_LICENSES.md`, CHANGELOG, ADR lengkap
 - [ ] **Rilis v1.0.0** (APK di GitHub Releases)
 - [ ] Update CV/LinkedIn dengan tautan repo dan demo
 

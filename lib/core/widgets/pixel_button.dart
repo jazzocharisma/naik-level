@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:naik_level/core/services/audio_service.dart';
 import 'package:naik_level/core/theme/pixel_colors.dart';
 import 'package:naik_level/core/theme/pixel_theme.dart';
+import 'package:naik_level/features/settings/settings_providers.dart';
 
 /// Tombol pixel dengan efek "tekan" 2px. `onPressed: null` berarti nonaktif.
-class PixelButton extends StatefulWidget {
+class PixelButton extends ConsumerStatefulWidget {
   const PixelButton({
     required this.label,
     required this.onPressed,
@@ -20,10 +24,10 @@ class PixelButton extends StatefulWidget {
   final Color foregroundColor;
 
   @override
-  State<PixelButton> createState() => _PixelButtonState();
+  ConsumerState<PixelButton> createState() => _PixelButtonState();
 }
 
-class _PixelButtonState extends State<PixelButton> {
+class _PixelButtonState extends ConsumerState<PixelButton> {
   static const double _shadow = 4;
   static const double _press = 2;
 
@@ -52,7 +56,16 @@ class _PixelButtonState extends State<PixelButton> {
         onTapDown: enabled ? (_) => _setPressed(value: true) : null,
         onTapUp: enabled ? (_) => _setPressed(value: false) : null,
         onTapCancel: enabled ? () => _setPressed(value: false) : null,
-        onTap: widget.onPressed,
+        onTap: widget.onPressed == null
+            ? null
+            : () {
+                final settings = ref.read(appSettingsProvider).asData?.value;
+                final haptic = settings?.hapticEnabled ?? true;
+                final sound = settings?.soundEnabled ?? true;
+                if (haptic) HapticFeedback.lightImpact();
+                if (sound) AudioService.playTap();
+                widget.onPressed!();
+              },
         child: Padding(
           padding: const EdgeInsets.only(right: _shadow, bottom: _shadow),
           child: Transform.translate(

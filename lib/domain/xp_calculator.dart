@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:naik_level/core/game_config.dart';
+import 'package:naik_level/domain/entities/activity_xp_preview.dart';
 import 'package:naik_level/domain/entities/difficulty.dart';
 
 /// Rumus XP aktivitas (PRD 7.3) dan daily cap (PRD 7.4). Tanpa dependensi Flutter.
@@ -91,5 +92,28 @@ class XpCalculator {
     }
 
     return math.min(credited.round(), math.max(0, cap - start));
+  }
+
+  /// XP mentah **dan** XP efektif setelah daily cap untuk satu aktivitas
+  /// (PRD F4-AC2). Dipakai form untuk preview sebelum menyimpan.
+  ActivityXpPreview activityPreview({
+    required int durationMinutes,
+    required double categoryRate,
+    required Difficulty difficulty,
+    required int streakDays,
+    required int earnedToday,
+  }) {
+    final raw = activityXp(
+      durationMinutes: durationMinutes,
+      categoryRate: categoryRate,
+      difficulty: difficulty,
+      streakDays: streakDays,
+    );
+
+    return ActivityXpPreview(
+      rawXp: raw,
+      cappedXp: applyDailyCap(rawXp: raw, earnedToday: earnedToday),
+      earnedToday: math.max(0, earnedToday),
+    );
   }
 }
